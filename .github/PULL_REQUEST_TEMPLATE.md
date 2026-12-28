@@ -25,15 +25,15 @@
 
 ## 贡献者许可协议（CLA）
 
-Lumo 采用 **AGPL-3.0 开源 + 商业授权**的双授权模式。双授权要求项目持有全部代码
+GoCMS 采用 **AGPL-3.0 开源 + 商业授权**的双授权模式。双授权要求项目持有全部代码
 的再授权权利，所以**合并前必须先签 CLA**——一份没签的贡献合进来，含这段代码的
 版本就再也发不出商业授权，而代码一进 git 历史就收不回来。
 
 签署方式是在下面这行填上你的名字，一次签署对之后所有贡献持续有效。
-完整条款见 [docs/CLA.md](https://github.com/FeiBaiKin/Lumo/blob/main/docs/CLA.md)。
+完整条款见 [docs/CLA.md](https://github.com/FeiBaiKin/GoCMS/blob/main/docs/CLA.md)。
 
 ```
-我已阅读并同意 Lumo 的 CLA（docs/CLA.md）。
+我已阅读并同意 GoCMS 的 CLA（docs/CLA.md）。
 签署：你的姓名或 GitHub 用户名 <邮箱>
 ```
 

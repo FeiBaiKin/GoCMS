@@ -10,8 +10,8 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/api"
-	"github.com/FeiBaiKin/lumo/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/api"
+	"github.com/FeiBaiKin/gocms/internal/database"
 )
 
 // 错误哨兵。处理器据此映射为 404 / 409 / 422。

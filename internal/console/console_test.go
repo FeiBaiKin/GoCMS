@@ -16,7 +16,7 @@ import (
 )
 
 func TestSPAHandlerGzip(t *testing.T) {
-	script := strings.Repeat("console.log('lumo');\n", 200)
+	script := strings.Repeat("console.log('gocms');\n", 200)
 	assets := fstest.MapFS{
 		"index.html":          {Data: []byte("<!doctype html><div id=root></div>")},
 		"assets/index-abc.js": {Data: []byte(script)},

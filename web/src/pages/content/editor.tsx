@@ -493,7 +493,11 @@ function EditorSession({ kind }: { kind: ContentType }) {
       } else if (action === "unpublish") {
         toast.success("已撤回为草稿");
       }
-      void query.refetch();
+      // 新建后直接发布时，save.onSuccess 已替换地址触发重建；此处闭包里 id 仍为 null，
+      // 直接 refetch 会绕过 enabled 发出 /posts/{id} 导致 422。
+      if (id !== null) {
+        void query.refetch();
+      }
     },
     onError: (err) =>
       toast.error(err instanceof Error ? err.message : "操作失败"),

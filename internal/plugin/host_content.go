@@ -11,10 +11,10 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
-	"github.com/FeiBaiKin/lumo/internal/comment"
-	"github.com/FeiBaiKin/lumo/internal/content"
-	"github.com/FeiBaiKin/lumo/internal/hooks"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/comment"
+	"github.com/FeiBaiKin/gocms/internal/content"
+	"github.com/FeiBaiKin/gocms/internal/hooks"
 )
 
 // 站点内容的读写。读要被授予 content.read；写按 content.write 里授予的权限串逐项判定。

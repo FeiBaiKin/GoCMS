@@ -29,7 +29,7 @@ const (
 	//
 	// 设置后优先于密钥文件：多实例部署若各自只有本地磁盘，必须靠它共用同一把密钥，
 	// 否则每个实例各生成一把，A 存下的口令 B 解不开。
-	EnvKey = "LUMO_SECRET_KEY"
+	EnvKey = "GOCMS_SECRET_KEY"
 
 	// KeyFileName 是主密钥文件名，位于工作目录（dataDir）下。
 	KeyFileName = "secret.key"

@@ -9,8 +9,8 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
-	"github.com/FeiBaiKin/lumo/internal/auth/password"
-	"github.com/FeiBaiKin/lumo/internal/httpx"
+	"github.com/FeiBaiKin/gocms/internal/auth/password"
+	"github.com/FeiBaiKin/gocms/internal/httpx"
 )
 
 // tagAuth 是认证操作在 OpenAPI 中的分组标签。
@@ -150,7 +150,7 @@ func (h *Handler) login(ctx context.Context, in *loginInput) (*loginOutput, erro
 			return nil, huma.Error403Forbidden("邮箱未验证，请查收验证邮件")
 		case errors.Is(err, ErrTooManyAttempts):
 			return nil, huma.Error429TooManyRequests(
-				"登录尝试过于频繁，请稍后再试。若忘记密码，可用 lumo admin reset-password 重置。")
+				"登录尝试过于频繁，请稍后再试。若忘记密码，可用 gocms admin reset-password 重置。")
 		case errors.Is(err, password.ErrBusy):
 			// 并发哈希额度用满：这是临时的容量问题，不是凭据问题。
 			return nil, huma.Error503ServiceUnavailable("服务器繁忙，请稍后重试")

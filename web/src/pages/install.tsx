@@ -78,7 +78,7 @@ type StepKey = (typeof STEPS)[number]["key"];
 
 /** 每一步的一句话说明：讲清为什么需要它，而不是重复标题。 */
 const STEP_INTRO: Record<StepKey, string> = {
-  database: "Lumo 需要一个 PostgreSQL 数据库，内容、设置与账号都存在里面。",
+  database: "GoCMS 需要一个 PostgreSQL 数据库，内容、设置与账号都存在里面。",
   site: "站点名称会出现在页头与浏览器标签上，对外地址用于生成分享链接与站点地图。",
   admin: "这个账号拥有全部权限，是站点唯一的入口，请务必记住口令。",
   apply: "确认下面的信息，安装会建表、创建管理员并保存配置。",
@@ -98,7 +98,7 @@ export function InstallPage() {
   const [db, setDb] = useState<DatabaseStepValue>({
     host: "127.0.0.1",
     port: "5432",
-    name: "lumo",
+    name: "gocms",
     user: "postgres",
     password: "",
     sslMode: "disable",
@@ -717,7 +717,7 @@ function DatabaseStep({
             tone={tested.existingUsers > 0 ? "warn" : "ok"}
             title={
               tested.existingUsers > 0
-                ? "这个库里已经有一个 Lumo 站点"
+                ? "这个库里已经有一个 GoCMS 站点"
                 : "数据库可用"
             }
           >
@@ -773,7 +773,7 @@ function SiteStep({
           className="h-10"
           autoFocus
         />
-        <FieldDescription>留空则使用 Lumo，之后可在后台改。</FieldDescription>
+        <FieldDescription>留空则使用 GoCMS，之后可在后台改。</FieldDescription>
       </Field>
 
       <Field>
@@ -946,7 +946,7 @@ function ReviewStep({
 
   const rows: Array<[string, string]> = [
     ["数据库", target],
-    ["站点名称", site.title.trim() || "Lumo（默认）"],
+    ["站点名称", site.title.trim() || "GoCMS（默认）"],
     ["对外地址", site.url.trim() || "暂不设置"],
     ["管理员", `${admin.username}（${admin.email}）`],
   ];
@@ -967,7 +967,7 @@ function ReviewStep({
         ))}
       </dl>
       <Alert tone="info">
-        安装会在这个数据库里建表。若库里已经有 Lumo 的数据，迁移是幂等的，
+        安装会在这个数据库里建表。若库里已经有 GoCMS 的数据，迁移是幂等的，
         已有内容不会被清空。
       </Alert>
     </>

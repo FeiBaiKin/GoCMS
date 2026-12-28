@@ -13,22 +13,22 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/FeiBaiKin/lumo/internal/account"
-	"github.com/FeiBaiKin/lumo/internal/api"
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/config"
-	"github.com/FeiBaiKin/lumo/internal/console"
-	"github.com/FeiBaiKin/lumo/internal/database"
-	"github.com/FeiBaiKin/lumo/internal/httpx"
-	"github.com/FeiBaiKin/lumo/internal/install"
-	"github.com/FeiBaiKin/lumo/internal/logging"
-	"github.com/FeiBaiKin/lumo/internal/media"
-	"github.com/FeiBaiKin/lumo/internal/plugin"
-	"github.com/FeiBaiKin/lumo/internal/server"
-	"github.com/FeiBaiKin/lumo/internal/theme"
-	"github.com/FeiBaiKin/lumo/internal/update"
-	"github.com/FeiBaiKin/lumo/internal/version"
-	"github.com/FeiBaiKin/lumo/internal/workdir"
+	"github.com/FeiBaiKin/gocms/internal/account"
+	"github.com/FeiBaiKin/gocms/internal/api"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/config"
+	"github.com/FeiBaiKin/gocms/internal/console"
+	"github.com/FeiBaiKin/gocms/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/httpx"
+	"github.com/FeiBaiKin/gocms/internal/install"
+	"github.com/FeiBaiKin/gocms/internal/logging"
+	"github.com/FeiBaiKin/gocms/internal/media"
+	"github.com/FeiBaiKin/gocms/internal/plugin"
+	"github.com/FeiBaiKin/gocms/internal/server"
+	"github.com/FeiBaiKin/gocms/internal/theme"
+	"github.com/FeiBaiKin/gocms/internal/update"
+	"github.com/FeiBaiKin/gocms/internal/version"
+	"github.com/FeiBaiKin/gocms/internal/workdir"
 )
 
 // runServe 启动 HTTP 服务。
@@ -124,7 +124,7 @@ func newLogger(cfg config.Config) (logger *slog.Logger, closeLog func()) {
 func runSite(cfg config.Config, logger *slog.Logger, debugSQL bool) (func() error, error) {
 	info := version.Get()
 	webBuilt := console.Built(cfg.WebDir)
-	logger.Info("启动 Lumo",
+	logger.Info("启动 GoCMS",
 		slog.String("version", info.Version),
 		slog.String("commit", info.Commit),
 		slog.String("addr", cfg.Server.Addr),
@@ -223,7 +223,7 @@ func assembleSite(ctx context.Context, cfg config.Config, db *database.DB, dataD
 	core := newCoreStack(db, cfg.Server.SecureCookies, logger)
 
 	if !cfg.Server.SecureCookies {
-		logger.Warn("会话 Cookie 未启用 Secure，仅适用于本地 HTTP 开发；生产环境请设 LUMO_SECURE_COOKIES=true")
+		logger.Warn("会话 Cookie 未启用 Secure，仅适用于本地 HTTP 开发；生产环境请设 GOCMS_SECURE_COOKIES=true")
 	}
 
 	clientIP, err := httpx.NewClientIPResolver(cfg.Server.TrustedProxies)
@@ -281,7 +281,7 @@ func assembleSite(ctx context.Context, cfg config.Config, db *database.DB, dataD
 		return nil, seedErr
 	}
 	if count, cErr := core.Users.CountUsers(ctx); cErr == nil && count == 0 {
-		logger.Warn("尚无任何用户，请执行 lumo admin create-user 创建初始管理员")
+		logger.Warn("尚无任何用户，请执行 gocms admin create-user 创建初始管理员")
 	}
 
 	// 迁移完成，模块可以开始播种数据、启动后台任务。

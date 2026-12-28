@@ -234,7 +234,7 @@ export function LogsPage() {
     <ListEmpty
       icon={ScrollText}
       title="日志没有写到文件"
-      description="配置里 log.file 是关的，所以这一页读不到东西。打开它（或设环境变量 LUMO_LOG_FILE=true）后重启，日志会同时写到控制台和文件。"
+      description="配置里 log.file 是关的，所以这一页读不到东西。打开它（或设环境变量 GOCMS_LOG_FILE=true）后重启，日志会同时写到控制台和文件。"
     />
   ) : hasFilters ? (
     <ListEmpty

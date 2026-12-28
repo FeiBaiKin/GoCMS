@@ -100,7 +100,7 @@ func renderRSS(meta *feedMeta, entries []Entry) ([]byte, error) {
 		Link:        meta.SiteURL,
 		Description: meta.Description,
 		Language:    meta.Language,
-		Generator:   "Lumo",
+		Generator:   "GoCMS",
 		Items:       make([]rssItem, 0, len(entries)),
 	}
 	if len(entries) > 0 {

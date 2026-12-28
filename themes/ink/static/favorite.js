@@ -34,7 +34,7 @@
    * 没有这个头会被 403 挡下。Cookie 名在 HTTPS 下带 __Host- 前缀，两种都要找。
    */
   function csrfToken() {
-    var names = ["lumo_csrf", "__Host-lumo_csrf"];
+    var names = ["gocms_csrf", "__Host-gocms_csrf"];
     var jar = document.cookie || "";
     for (var i = 0; i < names.length; i++) {
       var parts = jar.split(";");

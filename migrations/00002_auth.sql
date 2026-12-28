@@ -82,7 +82,7 @@ CREATE TABLE access_tokens (
     id          bigserial   PRIMARY KEY,
     -- 令牌的 SHA-256 哈希（十六进制），明文仅在创建时返回一次
     token_hash  text        NOT NULL,
-    -- 令牌前缀，用于在 UI 中区分展示（如 lumo_pat_ab12…），不足以用于认证
+    -- 令牌前缀，用于在 UI 中区分展示（如 gocms_pat_ab12…），不足以用于认证
     token_hint  text        NOT NULL DEFAULT '',
     user_id     bigint      NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     name        text        NOT NULL,

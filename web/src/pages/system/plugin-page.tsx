@@ -24,7 +24,7 @@ type PageView = components["schemas"]["PageView"];
 
 /** iframe 请求时用的消息。 */
 type BridgeRequest = {
-  lumo: "request";
+  gocms: "request";
   id: string | number;
   method?: string;
   path: string;
@@ -123,7 +123,7 @@ function PluginFrame({ view }: { view: PageView }) {
     if (loaded) {
       frame.current?.contentWindow?.postMessage(
         {
-          lumo: "context",
+          gocms: "context",
           scheme: resolved,
           plugin: view.plugin,
           page: view.path,
@@ -140,15 +140,15 @@ function PluginFrame({ view }: { view: PageView }) {
       if (!target || event.source !== target) {
         return;
       }
-      const data = event.data as { lumo?: unknown } | null;
-      if (data?.lumo === "height") {
+      const data = event.data as { gocms?: unknown } | null;
+      if (data?.gocms === "height") {
         const value = Number((data as { value?: unknown }).value);
         if (Number.isFinite(value)) {
           setHeight(Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, value)));
         }
         return;
       }
-      if (data?.lumo === "request") {
+      if (data?.gocms === "request") {
         void forward(view.api, data as BridgeRequest).then((reply) =>
           target.postMessage(reply, "*"),
         );
@@ -206,7 +206,7 @@ function PluginFrame({ view }: { view: PageView }) {
 /** 代 iframe 调一次本插件的接口：路径只能落在插件前缀之下，写请求补上 CSRF 令牌。 */
 async function forward(apiBase: string, req: BridgeRequest) {
   const reply = (status: number, data: unknown) => ({
-    lumo: "response" as const,
+    gocms: "response" as const,
     id: req.id,
     ok: status >= 200 && status < 300,
     status,

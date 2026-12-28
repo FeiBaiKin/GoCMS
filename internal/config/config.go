@@ -1,7 +1,7 @@
 // Package config 负责加载与校验运行配置。
 //
-// 优先级（后者覆盖前者）：内置默认值 → config.yaml → LUMO_* 环境变量。
-// 数据库 DSN 只接受环境变量 LUMO_DATABASE_DSN，口令不得写入配置文件。
+// 优先级（后者覆盖前者）：内置默认值 → config.yaml → GOCMS_* 环境变量。
+// 数据库 DSN 只接受环境变量 GOCMS_DATABASE_DSN，口令不得写入配置文件。
 package config
 
 import (
@@ -19,13 +19,13 @@ import (
 )
 
 // EnvPrefix 是所有环境变量覆盖项的统一前缀。
-const EnvPrefix = "LUMO_"
+const EnvPrefix = "GOCMS_"
 
 // DefaultUpdateRepo 是在线升级的默认更新源，即本项目的官方仓库。
-const DefaultUpdateRepo = "FeiBaiKin/Lumo"
+const DefaultUpdateRepo = "FeiBaiKin/GoCMS"
 
 // DefaultUpdateImage 是官方容器镜像，容器部署的升级指引按它拼标签。
-const DefaultUpdateImage = "ghcr.io/feibaikin/lumo"
+const DefaultUpdateImage = "ghcr.io/feibaikin/gocms"
 
 // Config 是全部运行配置的根。
 type Config struct {
@@ -33,13 +33,13 @@ type Config struct {
 	Database DatabaseConfig `yaml:"database"`
 	Log      LogConfig      `yaml:"log"`
 	Update   UpdateConfig   `yaml:"update"`
-	// WebDir 是后台前端静态资源目录（LUMO_WEB_DIR）。
+	// WebDir 是后台前端静态资源目录（GOCMS_WEB_DIR）。
 	WebDir string `yaml:"webDir"`
-	// ThemesDir 是主题目录（LUMO_THEMES_DIR）。
+	// ThemesDir 是主题目录（GOCMS_THEMES_DIR）。
 	ThemesDir string `yaml:"themesDir"`
-	// PluginsDir 是插件目录（LUMO_PLUGINS_DIR）。
+	// PluginsDir 是插件目录（GOCMS_PLUGINS_DIR）。
 	PluginsDir string `yaml:"pluginsDir"`
-	// DataDir 是运行时数据目录，内含 uploads/cache/logs/backups（LUMO_DATA_DIR）。
+	// DataDir 是运行时数据目录，内含 uploads/cache/logs/backups（GOCMS_DATA_DIR）。
 	DataDir string `yaml:"dataDir"`
 }
 
@@ -138,13 +138,13 @@ type UpdateConfig struct {
 	Repo string `yaml:"repo"`
 	// APIBase 是更新源的 API 根地址，留空即 GitHub 公有云。
 	//
-	// 只走环境变量 LUMO_UPDATE_API_BASE，与 Repo 是同一件事的两半：
+	// 只走环境变量 GOCMS_UPDATE_API_BASE，与 Repo 是同一件事的两半：
 	// 指向自建镜像或 GitHub Enterprise 的部署要改它。不写进配置文件是因为
 	// 它决定「这台机器去哪里取二进制」，属于部署环境而非站点配置。
 	APIBase string `yaml:"-"`
 	// Token 是访问 GitHub API 的令牌，可留空。
 	//
-	// 只走环境变量 LUMO_UPDATE_TOKEN，理由同 DSN：凭据不写进入库文件。
+	// 只走环境变量 GOCMS_UPDATE_TOKEN，理由同 DSN：凭据不写进入库文件。
 	// 用途是抬高限流阈值或访问私有仓库，公开仓库不需要它。
 	Token string `yaml:"-"`
 	// KeepBackups 是升级成功后保留的旧版本备份份数，0 表示不自动清理。
@@ -213,7 +213,7 @@ func Load(path string) (Config, error) {
 	if err := applyEnv(&cfg, os.Getenv); err != nil {
 		return Config{}, err
 	}
-	// 安装产物最后读：要先知道 LUMO_DATA_DIR 才找得到那个文件，
+	// 安装产物最后读：要先知道 GOCMS_DATA_DIR 才找得到那个文件，
 	// 而它只补环境变量没给的值（见 applyInstallState）。
 	if err := applyInstallState(&cfg); err != nil {
 		return Config{}, err
@@ -258,7 +258,7 @@ func applyFile(cfg *Config, path string) error {
 // getenv 抽象环境变量读取，便于测试注入。
 type getenv func(string) string
 
-// applyEnv 用 LUMO_* 环境变量覆盖配置。
+// applyEnv 用 GOCMS_* 环境变量覆盖配置。
 func applyEnv(cfg *Config, env getenv) error {
 	strs := map[string]*string{
 		"ADDR":            &cfg.Server.Addr,

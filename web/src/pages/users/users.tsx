@@ -268,7 +268,7 @@ export function UsersPage() {
                 <ListEmpty
                   icon={UserCheck}
                   title="没有用户"
-                  description="这不太正常，至少应该有一名管理员。可以用 lumo admin create-user 从命令行创建。"
+                  description="这不太正常，至少应该有一名管理员。可以用 gocms admin create-user 从命令行创建。"
                 />
               )
             }

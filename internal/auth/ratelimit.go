@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/ratelimit"
+	"github.com/FeiBaiKin/gocms/internal/ratelimit"
 )
 
 // 登录限流参数。

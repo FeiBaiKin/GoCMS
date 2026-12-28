@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/FeiBaiKin/lumo/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/auth"
 )
 
 // rawResponse 是读完并关掉了的响应。

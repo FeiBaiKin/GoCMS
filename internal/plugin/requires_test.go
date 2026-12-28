@@ -30,10 +30,10 @@ func TestRunningVersion(t *testing.T) {
 	}
 }
 
-// Lumo 版本不满足 requires 时装不上；升级被拒时旧版本原样留着。
-func TestInstallRejectsIncompatibleLumo(t *testing.T) {
+// GoCMS 版本不满足 requires 时装不上；升级被拒时旧版本原样留着。
+func TestInstallRejectsIncompatibleGoCMS(t *testing.T) {
 	m := testModule(t)
-	m.registry.lumoVersion = "0.2.0"
+	m.registry.gocmsVersion = "0.2.0"
 
 	err := install(t, m.registry, map[string][]byte{
 		FileManifest: manifestNamed("demo", "1.0.0", "  requires: \">=0.3.0\"\n"),
@@ -66,14 +66,14 @@ func TestInstallRejectsIncompatibleLumo(t *testing.T) {
 	}
 }
 
-// 站点回滚到旧版之后，要新版 Lumo 的插件在启动时停用，也启用不了。
+// 站点回滚到旧版之后，要新版 GoCMS 的插件在启动时停用，也启用不了。
 func TestRollbackSuspendsIncompatible(t *testing.T) {
 	m := testModule(t)
 	ctx := context.Background()
-	m.registry.lumoVersion = "0.3.0"
+	m.registry.gocmsVersion = "0.3.0"
 	installEnabled(t, m, manifestNamed("demo", "1.0.0", "  requires: \">=0.3.0\"\n"))
 
-	m.registry.lumoVersion = "0.2.0"
+	m.registry.gocmsVersion = "0.2.0"
 	loaded, _ := m.registry.Get("demo")
 	m.registry.startOrSuspend(ctx, loaded)
 	if loaded, _ = m.registry.Get("demo"); loaded.Enabled || !strings.Contains(loaded.DisabledReason, ">=0.3.0") {
@@ -87,7 +87,7 @@ func TestRollbackSuspendsIncompatible(t *testing.T) {
 // 源码构建（0.0.0-dev）不比版本：本地开发时声明了 requires 的插件照常能用。
 func TestDevBuildSkipsRequires(t *testing.T) {
 	m := testModule(t)
-	m.registry.lumoVersion = "0.0.0-dev"
+	m.registry.gocmsVersion = "0.0.0-dev"
 	installEnabled(t, m, manifestNamed("demo", "1.0.0", "  requires: \">=9.0.0\"\n"))
 	if loaded, _ := m.registry.Get("demo"); !loaded.Enabled {
 		t.Fatal("源码构建时不该拦 requires")

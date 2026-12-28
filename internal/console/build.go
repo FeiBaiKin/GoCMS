@@ -6,7 +6,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
-	"github.com/FeiBaiKin/lumo/internal/version"
+	"github.com/FeiBaiKin/gocms/internal/version"
 )
 
 // BuildView 是构建信息接口的响应体。

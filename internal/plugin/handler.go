@@ -9,9 +9,9 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
-	"github.com/FeiBaiKin/lumo/internal/auth"
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
-	"github.com/FeiBaiKin/lumo/internal/settings"
+	"github.com/FeiBaiKin/gocms/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/settings"
 )
 
 var tagPlugins = []string{"plugins"}
@@ -44,7 +44,7 @@ type pluginView struct {
 	Homepage    string `json:"homepage"`
 	Repo        string `json:"repo"`
 	License     string `json:"license"`
-	Requires    string `json:"requires" doc:"所需的 Lumo 版本范围；空串表示不限制"`
+	Requires    string `json:"requires" doc:"所需的 GoCMS 版本范围；空串表示不限制"`
 	Enabled     bool   `json:"enabled"`
 	// Dependencies 是插件声明的依赖与它们的现状；依赖没就绪时启用不了。
 	Dependencies []pluginDepView `json:"dependencies"`
@@ -172,7 +172,7 @@ func (h *Handler) Register(console huma.API) {
 		Path:        pathPlugins,
 		Summary:     "安装或升级插件",
 		Description: "multipart/form-data 上传 zip 包。同名插件已存在时按升级处理，并保持它原来的启用状态。" +
-			"本站的 Lumo 版本不满足插件的 requires 时返回 422，旧版本原样保留。",
+			"本站的 GoCMS 版本不满足插件的 requires 时返回 422，旧版本原样保留。",
 		Tags:          tagPlugins,
 		DefaultStatus: http.StatusCreated,
 		Middlewares:   manage,
@@ -187,7 +187,7 @@ func (h *Handler) Register(console huma.API) {
 		Description: "启用后插件的设置分组立即可用，不需要重启。插件声明了能力而站长还没确认过时，" +
 			"启用请求须带 acceptCapabilities: true，否则返回 409；带后端的插件在启用时编译加载，加载失败返回 422。" +
 			"声明了依赖的插件，依赖没装、没启用或版本不够时也返回 409，详情见 dependencies 字段；" +
-			"本站的 Lumo 版本不满足 requires 时返回 422。" +
+			"本站的 GoCMS 版本不满足 requires 时返回 422。" +
 			"停用会连带停用依赖它的插件。",
 		Tags:        tagPlugins,
 		Middlewares: manage,

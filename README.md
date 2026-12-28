@@ -1,10 +1,10 @@
-# Lumo
+# GoCMS
 
 用 Go 编写的现代化开源 CMS：静态编译的服务端二进制配合外置的 `web/`（React SPA 后台）、
 `themes/`（服务端模板渲染访客前台）与 `plugins/`（WASM 插件沙箱），便于主题更换与插件扩展。
 
-> **1.0 正式版已发布**（[Releases](https://github.com/FeiBaiKin/Lumo/releases)），
-> 官网 [lumo.xzji.top](https://lumo.xzji.top) 就是用 Lumo 自己搭的，每个新版本都跟着升级。
+> **1.0 正式版已发布**（[Releases](https://github.com/FeiBaiKin/GoCMS/releases)），
+> 官网 [gocms.xzji.top](https://gocms.xzji.top) 就是用 GoCMS 自己搭的，每个新版本都跟着升级。
 > 插件接口仍是实验性的（清单 `v1alpha1`），1.x 期间可能调整，变动会先写进更新记录。
 > 项目还年轻、目前一人维护，上生产前请先在自己的环境里走一遍。
 
@@ -26,7 +26,7 @@
 - **REST API**：Console / Public / Extension 三平面，OpenAPI 3.1 由 Go 代码生成，Console 的 TS 类型自动生成
 - **模块化**：16 个功能模块以「编译期插件」形态组织，各自持有迁移与独立版本表
 
-**路线图**：主题市场，以及把插件的接口稳定下来。见 [lumo.xzji.top/roadmap](https://lumo.xzji.top/roadmap)。
+**路线图**：主题市场，以及把插件的接口稳定下来。见 [gocms.xzji.top/roadmap](https://gocms.xzji.top/roadmap)。
 
 ## 环境要求
 
@@ -41,44 +41,44 @@
 ## 快速开始
 
 ```bash
-git clone https://github.com/FeiBaiKin/Lumo.git
-cd Lumo
+git clone https://github.com/FeiBaiKin/GoCMS.git
+cd GoCMS
 
 # 全量构建：Console 前端 + 后端二进制
 task all
 
 # 配置数据库（口令只走环境变量，不写入配置文件）
-export LUMO_DATABASE_DSN="postgres://user:password@127.0.0.1:5432/lumo?sslmode=disable"
+export GOCMS_DATABASE_DSN="postgres://user:password@127.0.0.1:5432/gocms?sslmode=disable"
 
 # 启动（首次启动自动执行迁移）
-./lumo serve
+./gocms serve
 
 # 创建初始管理员（需在交互式终端运行，密码不回显）
-./lumo admin create-user -username admin -email admin@example.com -role super-admin
+./gocms admin create-user -username admin -email admin@example.com -role super-admin
 ```
 
 访问 http://127.0.0.1:8080 —— 根路径由主题渲染的访客前台接管，后台在 `/console/`。
 
-手边还没有数据库时，可以跳过上面那行 `export` 直接 `./lumo serve`：程序会进入
+手边还没有数据库时，可以跳过上面那行 `export` 直接 `./gocms serve`：程序会进入
 **安装向导**，在浏览器里填完连接信息、站点名与管理员账号就装好了（见下一节）。
 
 其余配置项可复制 `config.example.yaml` 为 `config.yaml` 后修改，
-或用 `LUMO_*` 环境变量覆盖；优先级为 默认值 < 配置文件 < 环境变量 < 命令行参数。
+或用 `GOCMS_*` 环境变量覆盖；优先级为 默认值 < 配置文件 < 环境变量 < 命令行参数。
 
 ## 部署到 Linux 服务器
 
 发布包是单个静态二进制，目标机器上不需要 Go、Node 或 Docker。
-从 [Releases](https://github.com/FeiBaiKin/Lumo/releases) 下载对应平台的包：
+从 [Releases](https://github.com/FeiBaiKin/GoCMS/releases) 下载对应平台的包：
 
 ```bash
-mkdir lumo && cd lumo
-tar -xzf ../lumo_<版本>_linux_amd64.tar.gz   # 解出 lumo、web/dist、themes/ink、LICENSE、README.md
-./lumo serve
+mkdir gocms && cd gocms
+tar -xzf ../gocms_<版本>_linux_amd64.tar.gz   # 解出 gocms、web/dist、themes/ink、LICENSE、README.md
+./gocms serve
 ```
 
 首次启动会打印一条日志给出向导地址（默认 `http://127.0.0.1:8080/console/install`），
 在浏览器里走完四步即可：数据库连接 → 站点信息 → 管理员账号 → 执行安装。
-「测试连接」会回报目标库真实的版本、编码与已有用户数；数据库里若已有 Lumo 站点，
+「测试连接」会回报目标库真实的版本、编码与已有用户数；数据库里若已有 GoCMS 站点，
 它会明确告诉你这是在**接管**而不是新建。
 
 装完服务会自己重启进入正常模式并永久关闭向导（再次调用安装接口返回 409），
@@ -88,8 +88,8 @@ tar -xzf ../lumo_<版本>_linux_amd64.tar.gz   # 解出 lumo、web/dist、themes
 `data/` 一起备份**。
 
 凭据要由编排系统统管时（systemd、Kubernetes、Ansible 等），预先设好
-`LUMO_DATABASE_DSN` 再启动就能跳过向导 —— 它的优先级高于向导写入的值；
-这种情形下用 `lumo admin create-user -username … -email … -role super-admin`
+`GOCMS_DATABASE_DSN` 再启动就能跳过向导 —— 它的优先级高于向导写入的值；
+这种情形下用 `gocms admin create-user -username … -email … -role super-admin`
 创建第一个管理员（口令从终端读取，需要 TTY）。
 
 ## Docker 部署
@@ -103,28 +103,28 @@ cp .env.example .env          # 至少要填 POSTGRES_PASSWORD
 docker compose up -d
 
 # 创建初始管理员。必须带 -it：口令从终端读取且不回显，没有 TTY 时命令会直接失败
-docker compose exec -it lumo /lumo admin create-user -username admin -email you@example.com -role super-admin
+docker compose exec -it gocms /gocms admin create-user -username admin -email you@example.com -role super-admin
 ```
 
 随后访问 http://127.0.0.1:8080 ，后台在 `/console/`。
-镜像为 `ghcr.io/feibaikin/lumo`（linux/amd64 与 linux/arm64 多架构清单）；
+镜像为 `ghcr.io/feibaikin/gocms`（linux/amd64 与 linux/arm64 多架构清单）；
 想从源码构建，加 `--build` 即可。
 
 几个**刻意如此**的默认值：
 
 | 默认 | 为什么 |
 |---|---|
-| 端口只绑 `127.0.0.1:8080` | TLS 交给前面的反向代理；要直接对外，改 `.env` 里的 `LUMO_BIND` |
+| 端口只绑 `127.0.0.1:8080` | TLS 交给前面的反向代理；要直接对外，改 `.env` 里的 `GOCMS_BIND` |
 | PostgreSQL 不映射端口 | 它只需被同一 compose 网络内的应用访问 |
 | `POSTGRES_PASSWORD` 无默认值 | 没填就让 compose 当场报错，而不是用弱口令把库跑起来 |
-| `LUMO_SECURE_COOKIES=false` | 纯 HTTP 下开它会让登录「成功后立刻失效」；**上了 HTTPS 必须改成 true** |
-| `LUMO_TRUSTED_PROXIES` 为空 | 不采信任何 `X-Forwarded-For`，避免客户端伪造来源 IP |
+| `GOCMS_SECURE_COOKIES=false` | 纯 HTTP 下开它会让登录「成功后立刻失效」；**上了 HTTPS 必须改成 true** |
+| `GOCMS_TRUSTED_PROXIES` 为空 | 不采信任何 `X-Forwarded-For`，避免客户端伪造来源 IP |
 
-**数据分两处**：应用文件（上传、主题、插件）在 `lumodata` 卷（容器内 `/data`），
+**数据分两处**：应用文件（上传、主题、插件）在 `gocmsdata` 卷（容器内 `/data`），
 数据库在 `pgdata` 卷。删容器不丢，删卷才丢。
 
 **数据库口令含特殊字符（`@ : / ? # %` 等）时要分开填两个变量**：`POSTGRES_PASSWORD` 保持
-原始口令，`LUMO_DATABASE_DSN` 单独填**只对口令段做百分号编码**的完整 URL——
+原始口令，`GOCMS_DATABASE_DSN` 单独填**只对口令段做百分号编码**的完整 URL——
 把编码后的串填进 `POSTGRES_PASSWORD` 会让首次部署必然失败，`deploy/.env.example` 有对照示例。
 
 运行镜像是 distroless，**没有 shell**：排障靠 `docker compose logs`；容器内无法做 HEALTHCHECK，
@@ -142,24 +142,24 @@ docker compose exec -it lumo /lumo admin create-user -username admin -email you@
 ```bash
 # 数据库逻辑备份（自定义格式；-T 关掉 TTY 才能重定向到宿主机文件）
 docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
-  > lumo-db-$(date +%Y%m%d-%H%M%S).dump
+  > gocms-db-$(date +%Y%m%d-%H%M%S).dump
 
 # 应用文件（uploads / themes / plugins 就是需要备份的全部内容；distroless 没有 tar，借 alpine）
-docker run --rm -v lumo_lumodata:/data:ro -v "$PWD":/backup alpine:3 \
-  tar czf /backup/lumodata-$(date +%Y%m%d-%H%M%S).tar.gz -C /data uploads themes plugins
+docker run --rm -v gocms_gocmsdata:/data:ro -v "$PWD":/backup alpine:3 \
+  tar czf /backup/gocmsdata-$(date +%Y%m%d-%H%M%S).tar.gz -C /data uploads themes plugins
 ```
 
-库与上传文件分属两处存储，要让两者落在同一时点，先 `docker compose stop lumo` 再做整套备份。
+库与上传文件分属两处存储，要让两者落在同一时点，先 `docker compose stop gocms` 再做整套备份。
 
 **恢复**（先停应用）：删库重建而不是只加 `--clean`（`--clean` 清不掉上一版新建的表）——
 
 ```bash
 docker compose exec -T postgres sh -c 'dropdb --force -U "$POSTGRES_USER" "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
-docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < lumo-db.dump
+docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < gocms-db.dump
 # 卷：清掉旧内容解开归档后，必须把属主改回 nonroot(65532)，否则文件写不进去
-docker run --rm -v lumo_lumodata:/data -v "$PWD":/backup alpine:3 \
-  sh -c 'rm -rf /data/uploads /data/themes /data/plugins && tar xzf /backup/lumodata-*.tar.gz -C /data && chown -R 65532:65532 /data/uploads /data/themes /data/plugins'
-docker compose start lumo
+docker run --rm -v gocms_gocmsdata:/data -v "$PWD":/backup alpine:3 \
+  sh -c 'rm -rf /data/uploads /data/themes /data/plugins && tar xzf /backup/gocmsdata-*.tar.gz -C /data && chown -R 65532:65532 /data/uploads /data/themes /data/plugins'
+docker compose start gocms
 ```
 
 dump 里有口令哈希与会话 / 令牌哈希，按密钥对待：不要放公开目录，传输与长期保存要加密。
@@ -168,7 +168,7 @@ dump 里有口令哈希与会话 / 令牌哈希，按密钥对待：不要放公
 或定期 `aws s3 sync s3://<桶>/<前缀> ./s3-backup/` 导出。恢复时桶内容必须与数据库 dump 对应同一时点。
 
 **升级与回滚**：先把 compose 里的 `image:` 钉到具体版本或摘要，备份三样后
-`docker compose pull lumo && docker compose up -d lumo`。
+`docker compose pull gocms && docker compose up -d gocms`。
 新版本还没跑过迁移时，换回旧镜像即可回滚；**迁移只向前**——一旦跑了迁移，
 必须恢复升级前的数据库 dump 与卷归档，再切回旧镜像（顺序：停 → 换镜像 → 恢复库 → 恢复卷 → 起）。
 
@@ -183,7 +183,7 @@ dump 里有口令哈希与会话 / 令牌哈希，按密钥对待：不要放公
 
 1. 下载当前平台的发布包，**按 GitHub 接口给出的 SHA-256 核对**（老版本没有这个字段时按 `checksums.txt`），对不上直接中止
 2. 从包里取出主程序，解到程序所在目录的临时文件
-3. **跑一次 `lumo version -json` 自检**——确认它在这台机器上能运行，且确实是要装的那个版本
+3. **跑一次 `gocms version -json` 自检**——确认它在这台机器上能运行，且确实是要装的那个版本
 4. 把当前二进制复制一份到 `dataDir/backups`，再原地替换
 5. 优雅停机后以新版本重启；数据库结构由新版本启动时自动迁移
 
@@ -199,7 +199,7 @@ dump 里有口令哈希与会话 / 令牌哈希，按密钥对待：不要放公
 旧版本备份留在 `dataDir/backups`，默认保留最近 3 份（`update.keepBackups`），
 后台可以逐份删除。要回退到某一份，把它复制回程序目录覆盖即可。
 
-由发行方统一升级的部署可以整块关掉：`update.enabled: false`（或 `LUMO_UPDATE_ENABLED=false`）。
+由发行方统一升级的部署可以整块关掉：`update.enabled: false`（或 `GOCMS_UPDATE_ENABLED=false`）。
 
 ### 按部署形态怎么升级
 
@@ -225,12 +225,12 @@ K8s 建议直接关掉（`update.enabled: false`）：升级本就归编排管�
 （改配置、拉新镜像、`compose up --force-recreate`）就回到镜像里的版本。
 后台会直接给出该换成哪个标签、以及怎么换。三条路各有取舍：
 
-1. **手动换标签**（最稳）：把镜像改成 `ghcr.io/feibaikin/lumo:<新版本>` 后重建容器。
+1. **手动换标签**（最稳）：把镜像改成 `ghcr.io/feibaikin/gocms:<新版本>` 后重建容器。
    1Panel 在「容器 → 编辑 → 镜像」，宝塔在 Docker 模块的容器编辑里；命令行是
    `docker compose pull && docker compose up -d`（compose 里用 `:latest` 时）。
    数据都在卷上，重建不丢。
 2. **自动拉新镜像**：给容器装一个 Watchtower（1Panel 应用商店里有），它定时检查
-   镜像更新并自动重建容器。这是容器世界里「自动升级」的标准做法，Lumo 这边不需要
+   镜像更新并自动重建容器。这是容器世界里「自动升级」的标准做法，GoCMS 这边不需要
    任何配置——发布正式版时 `:latest` 会跟着动。
 3. **开 `update.allowInContainer`**：之后就能在后台一键升级，不必再碰镜像标签。
    代价写清楚：**重建容器时会退回镜像里的版本**。为此程序会把「由在线升级装到了哪个
@@ -262,7 +262,7 @@ React SPA（`/console/`），侧栏七组导航：仪表盘 / 内容 / 媒体 / 
 
 ```
 <theme>/
-├── theme.yaml          # 元信息：name / label / version / author / requireLumo
+├── theme.yaml          # 元信息：name / label / version / author / requireGoCMS
 ├── settings.yaml       # 设置项声明（可选），与站点设置同一套表单 Schema
 ├── templates/          # layouts/ 与 partials/
 ├── static/             # 静态资源，经 /theme-assets/<主题名>/ 访问
@@ -281,7 +281,7 @@ React SPA（`/console/`），侧栏七组导航：仪表盘 / 内容 / 媒体 / 
 `/forgot-password`、`/reset-password`、`/account`。
 `/posts` 让位给同 slug 的独立页面——站内建了 slug 为 `posts` 的页面（配 `page-posts` 之类的专用
 模板）时显示那个页面，列表页只在没有这个页面时接管，已有站点不会被新路由挤掉。
-模板改动在后台点「重新加载」即可生效；开发时设 `LUMO_THEME_DEV=true` 自动重载、静态资源不缓存。
+模板改动在后台点「重新加载」即可生效；开发时设 `GOCMS_THEME_DEV=true` 自动重载、静态资源不缓存。
 
 ## 插件
 
@@ -340,7 +340,7 @@ React SPA（`/console/`），侧栏七组导航：仪表盘 / 内容 / 媒体 / 
 ## 认证与安全
 
 - **会话**：HttpOnly Cookie（`SameSite=Lax`）+ CSRF 双提交校验；库中只存会话与令牌的 SHA-256
-- **PAT**：`Authorization: Bearer lumo_pat_...`，明文只在创建时返回一次；scope 与用户权限取交集，
+- **PAT**：`Authorization: Bearer gocms_pat_...`，明文只在创建时返回一次；scope 与用户权限取交集，
   只能收窄；签发需会话 + 重新输入密码，令牌不能签发令牌；**空 scope 表示没有任何权限**
 - **正文按权限净化**：没有 `content:unsafe_html`（默认仅 admin / super-admin）的角色，
   正文在保存时按允许列表净化（保留排版、表格、代码块、远程 iframe，去掉脚本与事件属性）；
@@ -352,12 +352,12 @@ React SPA（`/console/`），侧栏七组导航：仪表盘 / 内容 / 媒体 / 
   文件名随机化；本地附件经带 `nosniff` 与 sandbox CSP 的静态路由提供
 - **评论**：匿名访客的唯一写入面，一律先全文转义再做有限富化；邮箱 / IP / UA 不进前台响应
 
-生产环境务必设置 `LUMO_SECURE_COOKIES=true`（HTTPS）与 `LUMO_TRUSTED_PROXIES`（可信反代 CIDR）。
-**数据库 DSN 只走环境变量 `LUMO_DATABASE_DSN`**，不进配置文件。
+生产环境务必设置 `GOCMS_SECURE_COOKIES=true`（HTTPS）与 `GOCMS_TRUSTED_PROXIES`（可信反代 CIDR）。
+**数据库 DSN 只走环境变量 `GOCMS_DATABASE_DSN`**，不进配置文件。
 SMTP 口令与 S3 访问密钥在后台「设置 → 邮件发送 / 附件存储」里填，**加密入库**
-（AES-256-GCM，主密钥是 `data/secret.key`，可用 `LUMO_SECRET_KEY` 指定），接口不回传明文。
+（AES-256-GCM，主密钥是 `data/secret.key`，可用 `GOCMS_SECRET_KEY` 指定），接口不回传明文。
 **备份必须连 `data/` 一起备份**：只恢复数据库，库里那些口令解不开。
-`LUMO_SMTP_PASSWORD` / `LUMO_S3_ACCESS_KEY` / `LUMO_S3_SECRET_KEY` 保留为兜底，后台没填时生效。
+`GOCMS_SMTP_PASSWORD` / `GOCMS_S3_ACCESS_KEY` / `GOCMS_S3_SECRET_KEY` 保留为兜底，后台没填时生效。
 
 ## 配置
 
@@ -373,7 +373,7 @@ SMTP 口令与 S3 访问密钥在后台「设置 → 邮件发送 / 附件存储
 日志默认**同时写控制台与文件**：控制台那一路保持 `log.format` 指定的格式，
 供 `docker logs` 与 `journalctl` 使用；文件那一路一律 JSON，按天切割写入
 `dataDir/logs`，默认保留 14 天，后台「系统 → 日志」读的就是它。
-不想落盘时设 `log.file: false`（或 `LUMO_LOG_FILE=false`），控制台输出不受影响。
+不想落盘时设 `log.file: false`（或 `GOCMS_LOG_FILE=false`），控制台输出不受影响。
 
 普通请求（默认 10 MiB）与 multipart 上传（默认 64 MiB）是**两条独立上限**，按内容类型区分。
 附件存储在后台「设置 → 附件存储」切换本地或 S3，密钥在同一页上填。
@@ -385,7 +385,7 @@ task                   # 列出所有任务
 task all               # 全量构建（前端 web/dist + 后端二进制）
 task run -- serve      # 直接运行后端
 task web:dev           # 前端开发服务器（HMR，代理到 :8080）
-task test              # Go 测试（集成测试需 LUMO_TEST_DSN）
+task test              # Go 测试（集成测试需 GOCMS_TEST_DSN）
 task check             # 提交前自检：格式化 + vet + lint + 测试
 task web:lint          # Biome + tsc --noEmit
 task web:api           # 重新导出 OpenAPI 规范并生成 TS 类型
@@ -395,11 +395,11 @@ task web:api           # 重新导出 OpenAPI 规范并生成 TS 类型
 
 **测试**只守最容易出事、又最难靠人工走查发现的地方：正文净化、评论转义、访问令牌与权限、
 zip 安全解压、升级前的校验和与挂载判定，以及按 `serve` 同一条装配路径搭起整站的关键流程。
-集成测试连 `LUMO_TEST_DSN` 指向的库，库名必须含 `test`，否则直接失败；
+集成测试连 `GOCMS_TEST_DSN` 指向的库，库名必须含 `test`，否则直接失败；
 每个测试建一个临时 schema，跑完即删。没设这个变量时集成测试自动跳过，单元测试照跑。
 
 **模块化**：功能模块实现 `app.Module` 及可选能力接口（迁移 / 设置 / 权限 / 钩子 / 路由），
-在 `cmd/lumo/modules.go` 登记——这是核心与模块间**唯一装配点，顺序即依赖顺序**。
+在 `cmd/gocms/modules.go` 登记——这是核心与模块间**唯一装配点，顺序即依赖顺序**。
 `Register` 只做装配、不得访问数据库；`serve` 顺序固定为：装配 → 迁移 → 播种 → Start → 服务 → 逆序 Close。
 每个模块自带迁移（`migrations/*.sql` 经 go:embed），版本表为 `goose_db_version_<模块>`，
 迁移编号只需在模块内递增。
@@ -411,13 +411,13 @@ zip 安全解压、升级前的校验和与挂载判定，以及按 `serve` 同�
 ## 命令
 
 ```
-lumo serve       启动 HTTP 服务（-addr -config -no-migrate -debug-sql）
-lumo migrate     管理数据库迁移：
+gocms serve       启动 HTTP 服务（-addr -config -no-migrate -debug-sql）
+gocms migrate     管理数据库迁移：
                    up（缺省） | status | version | down [来源]（仅开发排错）
-lumo openapi     导出 OpenAPI 规范（-o 写文件，-3.0 出降级版本）
-lumo admin       管理用户：
+gocms openapi     导出 OpenAPI 规范（-o 写文件，-3.0 出降级版本）
+gocms admin       管理用户：
                    create-user | reset-password | list-users
-lumo version     输出版本信息
+gocms version     输出版本信息
 ```
 
 `admin` 的密码一律从终端读取（不回显、不进 shell 历史），需在交互式终端中运行。
@@ -425,7 +425,7 @@ lumo version     输出版本信息
 ## 项目结构
 
 ```
-cmd/lumo/          CLI 入口与模块装配（modules.go 是唯一装配点）
+cmd/gocms/          CLI 入口与模块装配（modules.go 是唯一装配点）
 internal/
   app/             Module 契约、App 注册器、核心权限声明
   api/             huma 三平面装配、错误桥接、分页约定
@@ -472,7 +472,7 @@ docs/              贡献指南、许可相关条款、主题开发与插件开�
 
 ## 赞赏
 
-如果 Lumo 对你有用，可以扫码赞赏，支持项目继续做下去。
+如果 GoCMS 对你有用，可以扫码赞赏，支持项目继续做下去。
 
 <table>
   <tr>
@@ -484,12 +484,12 @@ docs/              贡献指南、许可相关条款、主题开发与插件开�
 ## 许可证
 
 [AGPL-3.0](./LICENSE)，并附带**[插件与主题接口例外条款](./docs/EXCEPTIONS.md)**：
-通过主题模板接口或插件 API 与 Lumo 交互的独立作品不构成衍生作品，
+通过主题模板接口或插件 API 与 GoCMS 交互的独立作品不构成衍生作品，
 可以用任何许可证发布，包括闭源出售。
 
 **程序本体免费，怎么用都行**——个人站、公司站、商业媒体站、企业内部部署，
-不收费、不分成、不需要额外授权。只有把 Lumo 本身作为托管服务转售、或嵌入闭源产品
+不收费、不分成、不需要额外授权。只有把 GoCMS 本身作为托管服务转售、或嵌入闭源产品
 分发，才需要[商业授权](./docs/COMMERCIAL.md)。
 
 - 开发与出售主题、插件，以及规划中的主题市场：[THEMES.md](./docs/THEMES.md)
-- 「Lumo」名称与标识的使用规则：[商标政策](./docs/TRADEMARK.md)
+- 「GoCMS」名称与标识的使用规则：[商标政策](./docs/TRADEMARK.md)

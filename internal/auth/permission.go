@@ -6,8 +6,8 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humachi"
 
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
-	"github.com/FeiBaiKin/lumo/internal/httpx"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/httpx"
 )
 
 // RequirePermission 是 huma 操作级中间件：要求调用者直接持有指定权限之一。

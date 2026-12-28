@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/api"
+	"github.com/FeiBaiKin/gocms/internal/api"
 )
 
 // 对账节奏。

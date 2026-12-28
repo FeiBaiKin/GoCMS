@@ -8,8 +8,8 @@ import (
 
 // 核心自用的分组与版本。插件另起分组，版本沿用同一套形态。
 const (
-	// GroupLumo 是核心与默认主题使用的 API 分组。
-	GroupLumo = "io.github.feibaikin.lumo"
+	// GroupGoCMS 是核心与默认主题使用的 API 分组。
+	GroupGoCMS = "io.github.feibaikin.gocms"
 	// VersionAlpha 是 v1 统一使用的版本；语义稳定后再升 v1beta1 / v1。
 	VersionAlpha = "v1alpha1"
 )
@@ -73,7 +73,7 @@ func ValidateGroup(group string) error {
 	case len(group) > MaxGroupLen:
 		return fmt.Errorf("%w：apiGroup 长度超过 %d", ErrInvalid, MaxGroupLen)
 	case !groupRe.MatchString(group):
-		return fmt.Errorf("%w：apiGroup %q 须为反向域名，如 %s", ErrInvalid, group, GroupLumo)
+		return fmt.Errorf("%w：apiGroup %q 须为反向域名，如 %s", ErrInvalid, group, GroupGoCMS)
 	}
 	return nil
 }

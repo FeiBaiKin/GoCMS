@@ -7,8 +7,8 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
-	"github.com/FeiBaiKin/lumo/internal/hooks"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/hooks"
 )
 
 // User 是用户实体。

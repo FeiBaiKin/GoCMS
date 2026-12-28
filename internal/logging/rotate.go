@@ -12,13 +12,13 @@ import (
 )
 
 // FilePrefix 是日志文件名的固定前缀，读取端据此识别日志文件。
-const FilePrefix = "lumo-"
+const FilePrefix = "gocms-"
 
 // FileSuffix 是日志文件的扩展名。
 const FileSuffix = ".log"
 
-// fileNamePattern 匹配 lumo-2026-09-21.log 与 lumo-2026-09-21.2.log。
-var fileNamePattern = regexp.MustCompile(`^lumo-(\d{4}-\d{2}-\d{2})(?:\.(\d+))?\.log$`)
+// fileNamePattern 匹配 gocms-2026-09-21.log 与 gocms-2026-09-21.2.log。
+var fileNamePattern = regexp.MustCompile(`^gocms-(\d{4}-\d{2}-\d{2})(?:\.(\d+))?\.log$`)
 
 // RotateOptions 是滚动写入器的参数。
 type RotateOptions struct {

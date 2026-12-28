@@ -1,4 +1,4 @@
-apiVersion: io.github.feibaikin.lumo/v1alpha1
+apiVersion: io.github.feibaikin.gocms/v1alpha1
 kind: Plugin
 metadata:
   name: visit-stats
@@ -7,8 +7,8 @@ spec:
   version: 1.1.0
   description: 在页尾带一个自己的脚本，文章被打开时回打插件自己的公开接口记一次数；侧栏小组件按浏览次数列出热门文章。
   author:
-    name: Lumo 示例
-  homepage: https://lumo.xzji.top
+    name: GoCMS 示例
+  homepage: https://gocms.xzji.top
   license: AGPL-3.0
   requires: ">=0.2.0"
   runtime: wasm

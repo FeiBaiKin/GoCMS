@@ -16,12 +16,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/auth"
-	"github.com/FeiBaiKin/lumo/internal/config"
-	"github.com/FeiBaiKin/lumo/internal/database"
-	"github.com/FeiBaiKin/lumo/internal/testdb"
-	"github.com/FeiBaiKin/lumo/internal/version"
-	"github.com/FeiBaiKin/lumo/internal/workdir"
+	"github.com/FeiBaiKin/gocms/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/config"
+	"github.com/FeiBaiKin/gocms/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/testdb"
+	"github.com/FeiBaiKin/gocms/internal/version"
+	"github.com/FeiBaiKin/gocms/internal/workdir"
 )
 
 // testSite 是按 serve 同一条装配路径搭起来的整站，跑在独立 schema 上。
@@ -74,7 +74,7 @@ func newTestSiteLogging(t *testing.T, w io.Writer) *testSite {
 	return &testSite{url: srv.URL, site: site}
 }
 
-// createUser 直接经存储建号，等同于 lumo admin create-user。
+// createUser 直接经存储建号，等同于 gocms admin create-user。
 func (s *testSite) createUser(t *testing.T, username, role string) *auth.User {
 	t.Helper()
 	u, err := s.site.core.Users.CreateUser(context.Background(), &auth.CreateUserParams{
@@ -177,7 +177,7 @@ func TestSiteFlows(t *testing.T) {
 		})
 		mustStatus(t, "签发令牌", status, http.StatusCreated, out)
 		plaintext, _ := out["plaintext"].(string)
-		if !strings.HasPrefix(plaintext, "lumo_pat_") {
+		if !strings.HasPrefix(plaintext, "gocms_pat_") {
 			t.Fatalf("没有拿到令牌明文：%v", out)
 		}
 

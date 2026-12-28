@@ -58,7 +58,7 @@ export function AppShell() {
             <Outlet />
           </main>
           <footer className="hidden py-4 text-center text-sm text-ink-subtle md:block">
-            Powered by Lumo
+            Powered by GoCMS
           </footer>
         </div>
 

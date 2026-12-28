@@ -20,7 +20,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 1024,
     rollupOptions: {
       output: {
-        // React 与路由单独成包：它们几乎不随版本变化，拆出来之后升级 Lumo 时
+        // React 与路由单独成包：它们几乎不随版本变化，拆出来之后升级 GoCMS 时
         // 浏览器缓存里这一份还能继续用，只需重新下载改过的业务代码。
         manualChunks(id) {
           if (

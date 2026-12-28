@@ -81,7 +81,7 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/FeiBaiKin/lumo
+        - github.com/FeiBaiKin/gocms
 
 issues:
   max-issues-per-linter: 0

@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/settings"
+	"github.com/FeiBaiKin/gocms/internal/settings"
 )
 
 // UploadsDirName 是本地驱动在工作目录下的子目录名（与 workdir.Subdirs 一致）。

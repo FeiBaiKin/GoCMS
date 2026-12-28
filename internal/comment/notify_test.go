@@ -6,7 +6,7 @@ import (
 	"log/slog"
 	"testing"
 
-	"github.com/FeiBaiKin/lumo/internal/testdb"
+	"github.com/FeiBaiKin/gocms/internal/testdb"
 )
 
 // 新评论通知的收件人：填了地址发给它，留空发给内容作者，作者评论自己的内容不通知。

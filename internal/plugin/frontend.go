@@ -19,9 +19,9 @@ import (
 
 	"github.com/microcosm-cc/bluemonday"
 
-	"github.com/FeiBaiKin/lumo/internal/content"
-	"github.com/FeiBaiKin/lumo/internal/hooks"
-	"github.com/FeiBaiKin/lumo/internal/plugin/wasm"
+	"github.com/FeiBaiKin/gocms/internal/content"
+	"github.com/FeiBaiKin/gocms/internal/hooks"
+	"github.com/FeiBaiKin/gocms/internal/plugin/wasm"
 )
 
 // StaticDir 是插件包里放前台与后台静态文件的目录。

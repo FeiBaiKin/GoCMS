@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/ratelimit"
-	"github.com/FeiBaiKin/lumo/internal/testdb"
+	"github.com/FeiBaiKin/gocms/internal/ratelimit"
+	"github.com/FeiBaiKin/gocms/internal/testdb"
 )
 
 func TestCounterWindow(t *testing.T) {

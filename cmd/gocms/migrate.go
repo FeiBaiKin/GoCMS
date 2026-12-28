@@ -8,17 +8,17 @@ import (
 	"os"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/config"
-	"github.com/FeiBaiKin/lumo/internal/database"
-	"github.com/FeiBaiKin/lumo/internal/logging"
-	"github.com/FeiBaiKin/lumo/internal/migrate"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/config"
+	"github.com/FeiBaiKin/gocms/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/logging"
+	"github.com/FeiBaiKin/gocms/internal/migrate"
 )
 
 const migrateUsage = `管理数据库迁移。
 
 用法：
-  lumo migrate [up|status|version|down [来源]]
+  gocms migrate [up|status|version|down [来源]]
 
 子命令：
   up             应用核心与全部模块的待执行迁移（缺省）

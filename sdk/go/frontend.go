@@ -1,4 +1,4 @@
-package lumo
+package gocms
 
 import "encoding/json"
 

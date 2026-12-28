@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/content"
-	"github.com/FeiBaiKin/lumo/internal/settings"
+	"github.com/FeiBaiKin/gocms/internal/content"
+	"github.com/FeiBaiKin/gocms/internal/settings"
 )
 
 // 前台路径前缀，与主题路由约定一致。
@@ -75,7 +75,7 @@ func NewService(store *Store, svc *settings.Service, log logger) *Service {
 
 // Site 读取站点信息。
 func (s *Service) Site(ctx context.Context) SiteInfo {
-	info := SiteInfo{Title: "Lumo"}
+	info := SiteInfo{Title: "GoCMS"}
 	if s.settings == nil {
 		return info
 	}

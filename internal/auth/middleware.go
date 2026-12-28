@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/FeiBaiKin/lumo/internal/httpx"
+	"github.com/FeiBaiKin/gocms/internal/httpx"
 )
 
 // Authenticator 把请求解析为调用者。

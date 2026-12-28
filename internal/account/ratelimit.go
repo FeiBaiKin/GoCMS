@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/ratelimit"
+	"github.com/FeiBaiKin/gocms/internal/ratelimit"
 )
 
 // Limiter 是窗口计数限流器，计数存在数据库里，多实例共享同一份额度。

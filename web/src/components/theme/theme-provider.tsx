@@ -20,7 +20,7 @@ import {
 export type ThemeChoice = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 
-const STORAGE_KEY = "lumo-console-theme";
+const STORAGE_KEY = "gocms-console-theme";
 
 type ThemeContextValue = {
   /** 用户的选择（含「跟随系统」） */

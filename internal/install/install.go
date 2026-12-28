@@ -5,7 +5,7 @@
 // 服务随即重新初始化一次，这一次带着数据库，就是正常的站点。
 //
 // 本包不认识模块清单，也不认识设置模块：迁移、初始管理员与站点设置由调用方经
-// Provision 注入（见 cmd/lumo/install.go），安装包只负责编排顺序与守住安装的前置条件。
+// Provision 注入（见 cmd/gocms/install.go），安装包只负责编排顺序与守住安装的前置条件。
 package install
 
 import (
@@ -22,9 +22,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/config"
-	"github.com/FeiBaiKin/lumo/internal/console"
-	"github.com/FeiBaiKin/lumo/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/config"
+	"github.com/FeiBaiKin/gocms/internal/console"
+	"github.com/FeiBaiKin/gocms/internal/database"
 )
 
 // 连接串的默认取值，与 config.example.yaml 的示例保持一致。
@@ -106,7 +106,7 @@ type ProvisionResult struct {
 
 // ProvisionFunc 在目标库上完成安装的实质工作：迁移、内置角色、初始管理员、站点设置。
 //
-// 由 cmd/lumo 注入：它拿得到模块清单与设置模块，而本包刻意不认识它们。
+// 由 cmd/gocms 注入：它拿得到模块清单与设置模块，而本包刻意不认识它们。
 type ProvisionFunc func(ctx context.Context, db *database.DB, cfg config.Config, in Params) (ProvisionResult, error)
 
 // Options 是构造 Service 的依赖。
@@ -195,7 +195,7 @@ type DatabaseInfo struct {
 	User          string `json:"user"`
 	Encoding      string `json:"encoding"`
 	LatencyMS     int64  `json:"latencyMs"`
-	// ExistingUsers 是目标库里已有的用户数；-1 表示该库还没有 Lumo 的数据表。
+	// ExistingUsers 是目标库里已有的用户数；-1 表示该库还没有 GoCMS 的数据表。
 	// 大于 0 时向导要提醒站长：继续下去是接管一个已有站点，不是新建。
 	ExistingUsers int64 `json:"existingUsers"`
 }
@@ -288,7 +288,7 @@ func (s *Service) Apply(ctx context.Context, in ApplyInput) (*ApplyResult, error
 		Detail:     config.RedactDSN(dsn),
 	})
 
-	// 阶段二：迁移、播种角色、建管理员、写站点设置。实现见 cmd/lumo/install.go。
+	// 阶段二：迁移、播种角色、建管理员、写站点设置。实现见 cmd/gocms/install.go。
 	//
 	// 传给它的配置必须带上刚连通的这条连接串：迁移会另开一个连接池去持有 advisory lock，
 	// 而那个池是从配置里取 DSN 的 —— 漏这一步，它会去连本机默认库，报一条与真实原因

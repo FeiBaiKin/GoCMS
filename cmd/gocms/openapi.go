@@ -9,13 +9,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/config"
-	"github.com/FeiBaiKin/lumo/internal/database"
-	"github.com/FeiBaiKin/lumo/internal/install"
-	"github.com/FeiBaiKin/lumo/internal/logging"
-	"github.com/FeiBaiKin/lumo/internal/server"
-	"github.com/FeiBaiKin/lumo/internal/version"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/config"
+	"github.com/FeiBaiKin/gocms/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/install"
+	"github.com/FeiBaiKin/gocms/internal/logging"
+	"github.com/FeiBaiKin/gocms/internal/server"
+	"github.com/FeiBaiKin/gocms/internal/version"
 )
 
 // runOpenAPI 导出 OpenAPI 规范，供前端生成 TypeScript 客户端。

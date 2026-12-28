@@ -1,4 +1,4 @@
-package lumo
+package gocms
 
 import (
 	"encoding/base64"
@@ -118,8 +118,8 @@ type responseWire struct {
 // OnRoute 登记一个接口，名字对应 plugin.yaml 里 spec.routes 的 name，方法、路径与谁能调也写在那里。
 //
 // 处理函数返回 error 时调用方收到 500（细节只进日志）；要告诉调用方哪里不对，返回 Problem(400, "…")。
-// 已登录访客的写请求（POST、PUT、PATCH、DELETE）要带 X-CSRF-Token 请求头（值取 Cookie lumo_csrf，
-// HTTPS 下是 __Host-lumo_csrf）：后台接口不带就是 403；公开接口不带也照常处理，只是当作匿名，User 为 nil。
+// 已登录访客的写请求（POST、PUT、PATCH、DELETE）要带 X-CSRF-Token 请求头（值取 Cookie gocms_csrf，
+// HTTPS 下是 __Host-gocms_csrf）：后台接口不带就是 403；公开接口不带也照常处理，只是当作匿名，User 为 nil。
 // 单次时限 10 秒；公开接口每个访客每分钟 120 次，请求体最大 64 KiB。
 func OnRoute(name string, fn func(ctx *Context, req *Request) (*Response, error)) {
 	register("route", name, func(ctx *Context, payload json.RawMessage) (any, error) {

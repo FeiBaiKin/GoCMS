@@ -256,7 +256,7 @@ func isChecksumAsset(name string) bool {
 
 // matchesPlatform 判断资产名是否是当前平台的发布包。
 //
-// 先认 goreleaser 的命名（lumo_1.2.3_linux_amd64.tar.gz），再退回包含式匹配：
+// 先认 goreleaser 的命名（gocms_1.2.3_linux_amd64.tar.gz），再退回包含式匹配：
 // 归档命名模板改一次，精确匹配就全线失效，而站长看到的只是「没有当前平台的包」。
 func matchesPlatform(name, version string) bool {
 	lower := strings.ToLower(name)

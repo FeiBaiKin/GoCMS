@@ -6,7 +6,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/app"
 )
 
 // NavPath 是菜单接口的路径，挂在 Console 平面之下。

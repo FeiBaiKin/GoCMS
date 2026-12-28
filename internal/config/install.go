@@ -119,7 +119,7 @@ func SaveInstallState(dataDir string, state *InstallState) error {
 
 // applyInstallState 用安装产物补齐配置。
 //
-// 只取数据库连接串，且只在环境变量没给的情况下取：运维用 LUMO_DATABASE_DSN 显式指定的
+// 只取数据库连接串，且只在环境变量没给的情况下取：运维用 GOCMS_DATABASE_DSN 显式指定的
 // 连接串永远优先于向导写下的那份，安装产物是兜底而不是权威。
 func applyInstallState(cfg *Config) error {
 	if cfg.Database.DSN != "" {

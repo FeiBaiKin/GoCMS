@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/hooks"
+	"github.com/FeiBaiKin/gocms/internal/hooks"
 )
 
 // ErrInvalidType 表示内容类型不是 post 或 page。

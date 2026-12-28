@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/FeiBaiKin/lumo/internal/version"
+	"github.com/FeiBaiKin/gocms/internal/version"
 )
 
 // runVersion 输出版本信息，支持 -json 便于脚本消费。

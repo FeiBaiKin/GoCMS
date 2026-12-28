@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/FeiBaiKin/lumo/internal/pkgzip"
+	"github.com/FeiBaiKin/gocms/internal/pkgzip"
 )
 
 // 插件包的解压限额。插件包来自第三方上传，必须防 zip 炸弹。

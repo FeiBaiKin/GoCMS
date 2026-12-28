@@ -1,4 +1,4 @@
-// Package lumo 是 Lumo 插件的 Go SDK。
+// Package gocms 是 GoCMS 插件的 Go SDK。
 //
 // 插件用标准 Go 工具链编译成 wasip1 reactor 模块：
 //
@@ -8,8 +8,8 @@
 // 登记了却没声明、或声明了却没登记，插件都会被拒绝加载。
 //
 //	func init() {
-//		lumo.OnAction("comment.created", func(ctx *lumo.Context, e *lumo.Event) error {
-//			lumo.Info("收到新评论")
+//		gocms.OnAction("comment.created", func(ctx *gocms.Context, e *gocms.Event) error {
+//			gocms.Info("收到新评论")
 //			return nil
 //		})
 //	}
@@ -18,7 +18,7 @@
 //
 // 宿主调用（日志、设置、存储……）只能在处理函数里使用：插件没有自己的线程，
 // 也拿不到网络与文件系统，一切外部能力都经宿主提供，并受插件清单里声明的权限约束。
-package lumo
+package gocms
 
 import (
 	"encoding/json"
@@ -30,7 +30,7 @@ import (
 // ABIVersion 是本 SDK 实现的宿主调用约定版本，必须与宿主一致。
 const ABIVersion = 1
 
-// Version 是 SDK 版本，跟着 Lumo 的版本走，发版时改这里（宿主把它显示在插件列表里）。
+// Version 是 SDK 版本，跟着 GoCMS 的版本走，发版时改这里（宿主把它显示在插件列表里）。
 // 它只用来交代插件是拿哪一版 SDK 编的，不参与兼容性判定——那是 ABIVersion 的事。
 const Version = "0.2.0"
 
@@ -51,7 +51,7 @@ var handlers = map[string]map[string]handler{}
 // register 登记一个处理函数。同一类别下重名是编程错误，直接 panic，让插件在加载时就失败。
 func register(kind, name string, h handler) {
 	if name == "" {
-		panic(fmt.Sprintf("lumo: %s 处理函数的名字不能为空", kind))
+		panic(fmt.Sprintf("gocms: %s 处理函数的名字不能为空", kind))
 	}
 	byName := handlers[kind]
 	if byName == nil {
@@ -59,7 +59,7 @@ func register(kind, name string, h handler) {
 		handlers[kind] = byName
 	}
 	if _, dup := byName[name]; dup {
-		panic(fmt.Sprintf("lumo: %s %q 登记了两次", kind, name))
+		panic(fmt.Sprintf("gocms: %s %q 登记了两次", kind, name))
 	}
 	byName[name] = h
 }
@@ -154,7 +154,7 @@ type hostReply struct {
 }
 
 // ErrNoHost 表示在宿主发起的调用之外使用了宿主能力（例如在 init 里）。
-var ErrNoHost = errors.New("lumo: 宿主调用只能在处理函数里使用")
+var ErrNoHost = errors.New("gocms: 宿主调用只能在处理函数里使用")
 
 // call 发起一次宿主调用，把结果解到 out 里（out 为 nil 时丢弃结果）。
 func call(op string, args, out any) error {
@@ -163,7 +163,7 @@ func call(op string, args, out any) error {
 		Args any    `json:"args,omitempty"`
 	}{op, args})
 	if err != nil {
-		return fmt.Errorf("lumo: 编码 %s 的参数: %w", op, err)
+		return fmt.Errorf("gocms: 编码 %s 的参数: %w", op, err)
 	}
 	raw := hostCall(body)
 	if raw == nil {
@@ -171,7 +171,7 @@ func call(op string, args, out any) error {
 	}
 	var r hostReply
 	if err := json.Unmarshal(raw, &r); err != nil {
-		return fmt.Errorf("lumo: 宿主答复不是合法 JSON: %w", err)
+		return fmt.Errorf("gocms: 宿主答复不是合法 JSON: %w", err)
 	}
 	if !r.OK {
 		return errors.New(r.Error)

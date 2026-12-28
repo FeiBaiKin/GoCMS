@@ -7,10 +7,10 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/auth"
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
-	"github.com/FeiBaiKin/lumo/internal/settings"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/settings"
 )
 
 // Name 是模块名，也是 App.Provide 的键。
@@ -77,7 +77,7 @@ func (m *Module) Start(ctx context.Context) error {
 
 // Close 实现 app.Closer：有序停止邮件队列。
 //
-// app.Close 在 HTTP 排空之后执行（cmd/lumo/serve.go 的 defer），到这里不会
+// app.Close 在 HTTP 排空之后执行（cmd/gocms/serve.go 的 defer），到这里不会
 // 再有业务请求入队。Service.Shutdown 在 ctx 期限内排空剩余邮件，随后取消
 // 消费协程；仍未投递的数量写入日志，便于评估停机窗口内丢失的邮件。
 func (m *Module) Close(ctx context.Context) error {
@@ -140,9 +140,9 @@ func (m *Module) sendTest(ctx context.Context, in *testInput) (*testOutput, erro
 	}
 	msg := &Message{
 		To:      []string{in.Body.To},
-		Subject: "Lumo 测试邮件",
-		Text:    "这是一封来自 Lumo 的测试邮件。收到它说明 SMTP 配置可用。",
-		HTML:    "<p>这是一封来自 Lumo 的测试邮件。收到它说明 SMTP 配置可用。</p>",
+		Subject: "GoCMS 测试邮件",
+		Text:    "这是一封来自 GoCMS 的测试邮件。收到它说明 SMTP 配置可用。",
+		HTML:    "<p>这是一封来自 GoCMS 的测试邮件。收到它说明 SMTP 配置可用。</p>",
 	}
 	if err := m.service.Send(ctx, msg); err != nil {
 		// 直接回传 SMTP 的原始报错：这是给站点管理员看的诊断信息，

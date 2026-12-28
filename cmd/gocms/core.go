@@ -3,13 +3,13 @@ package main
 import (
 	"log/slog"
 
-	"github.com/FeiBaiKin/lumo/internal/api"
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/auth"
-	"github.com/FeiBaiKin/lumo/internal/console"
-	"github.com/FeiBaiKin/lumo/internal/database"
-	"github.com/FeiBaiKin/lumo/internal/install"
-	"github.com/FeiBaiKin/lumo/internal/version"
+	"github.com/FeiBaiKin/gocms/internal/api"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/console"
+	"github.com/FeiBaiKin/gocms/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/install"
+	"github.com/FeiBaiKin/gocms/internal/version"
 )
 
 // coreStack 是核心自带的认证与管理能力。

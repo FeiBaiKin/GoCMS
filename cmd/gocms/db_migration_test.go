@@ -5,12 +5,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/config"
-	"github.com/FeiBaiKin/lumo/internal/database"
-	"github.com/FeiBaiKin/lumo/internal/install"
-	"github.com/FeiBaiKin/lumo/internal/migrate"
-	"github.com/FeiBaiKin/lumo/internal/testdb"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/config"
+	"github.com/FeiBaiKin/gocms/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/install"
+	"github.com/FeiBaiKin/gocms/internal/migrate"
+	"github.com/FeiBaiKin/gocms/internal/testdb"
 )
 
 // TestInstallProbeAndMigrationRoundTrip 验证安装向导数据库探针、全部 21 个迁移的 Up / Down 可逆性以及 timestamptz 往返一致性。
@@ -66,12 +66,12 @@ func TestInstallProbeAndMigrationRoundTrip(t *testing.T) {
 
 	// 校验 timestamptz 在任意服务端时区下的绝对时刻往返一致
 	wantTime := time.Date(2026, 12, 29, 1, 2, 3, 456000000, time.UTC)
-	if _, err := db.NewRaw(`INSERT INTO job_runs (name, last_run_at) VALUES (?, ?)`, "tz_probe", wantTime).Exec(ctx); err != nil {
-		t.Fatalf("写入 timestamptz 探测行失败: %v", err)
+	if _, execErr := db.NewRaw(`INSERT INTO job_runs (name, last_run_at) VALUES (?, ?)`, "tz_probe", wantTime).Exec(ctx); execErr != nil {
+		t.Fatalf("写入 timestamptz 探测行失败: %v", execErr)
 	}
 	var gotTime time.Time
-	if err := db.NewRaw(`SELECT last_run_at FROM job_runs WHERE name = ?`, "tz_probe").Scan(ctx, &gotTime); err != nil {
-		t.Fatalf("读取 timestamptz 探测行失败: %v", err)
+	if scanErr := db.NewRaw(`SELECT last_run_at FROM job_runs WHERE name = ?`, "tz_probe").Scan(ctx, &gotTime); scanErr != nil {
+		t.Fatalf("读取 timestamptz 探测行失败: %v", scanErr)
 	}
 	if !gotTime.Equal(wantTime) {
 		t.Fatalf("timestamptz 往返不一致: got=%v want=%v", gotTime, wantTime)

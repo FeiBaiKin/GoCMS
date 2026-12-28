@@ -6,7 +6,7 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/api"
+	"github.com/FeiBaiKin/gocms/internal/api"
 )
 
 // Extension 是 Extension 平面上的一条记录。

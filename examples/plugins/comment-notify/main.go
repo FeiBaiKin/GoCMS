@@ -12,7 +12,7 @@ import (
 	"html"
 	"strings"
 
-	lumo "github.com/FeiBaiKin/lumo/sdk/go"
+	gocms "github.com/FeiBaiKin/gocms/sdk/go"
 )
 
 // config 是 settings.yaml 里 notify 分组的值。
@@ -23,7 +23,7 @@ type config struct {
 }
 
 func init() {
-	lumo.OnComment(lumo.ActionCommentCreated, notify)
+	gocms.OnComment(gocms.ActionCommentCreated, notify)
 }
 
 func main() {}
@@ -31,12 +31,12 @@ func main() {}
 // notify 收到新评论时给站长发一封。
 //
 // 这里返回的 error 只进日志，不会影响评论本身——动作是异步的，评论早就入库了。
-func notify(_ *lumo.Context, c *lumo.Comment) error {
+func notify(_ *gocms.Context, c *gocms.Comment) error {
 	cfg := loadConfig()
 	if cfg.MinLength > 0 && len([]rune(c.Content)) < cfg.MinLength {
 		return nil
 	}
-	if cfg.OnlyPending && c.Status != lumo.CommentPending {
+	if cfg.OnlyPending && c.Status != gocms.CommentPending {
 		return nil
 	}
 	to := lines(cfg.Recipients)
@@ -54,22 +54,22 @@ func notify(_ *lumo.Context, c *lumo.Comment) error {
 留言者：%s <%s>
 来源 IP：%s
 `, c.Author.Name, c.Post.Title, c.Content, link, c.Author.Name, c.Author.Email, c.IP)
-	mail := lumo.Mail{To: to, Subject: subject, Text: text}
+	mail := gocms.Mail{To: to, Subject: subject, Text: text}
 	if link != "" {
 		mail.HTML = fmt.Sprintf(
 			`<p>%s 在《<a href="%s">%s</a>》下评论：</p><blockquote>%s</blockquote>`,
 			html.EscapeString(c.Author.Name), html.EscapeString(link),
 			html.EscapeString(c.Post.Title), html.EscapeString(c.Content))
 	}
-	return lumo.SendMail(mail)
+	return gocms.SendMail(mail)
 }
 
 // postLink 拼出评论所在文章的完整地址；站点没配地址时退回相对路径。
-func postLink(p lumo.PostRef) string {
+func postLink(p gocms.PostRef) string {
 	if p.Path == "" {
 		return ""
 	}
-	info, err := lumo.Self()
+	info, err := gocms.Self()
 	if err != nil || info.Site == "" {
 		return p.Path
 	}
@@ -79,8 +79,8 @@ func postLink(p lumo.PostRef) string {
 // loadConfig 读设置；读不到就用缺省值（不填收件人时什么也不发）。
 func loadConfig() config {
 	cfg := config{MinLength: 1}
-	if err := lumo.SettingsInto("notify", &cfg); err != nil {
-		lumo.Warn("读设置失败，这次不通知", "error", err)
+	if err := gocms.SettingsInto("notify", &cfg); err != nil {
+		gocms.Warn("读设置失败，这次不通知", "error", err)
 	}
 	return cfg
 }

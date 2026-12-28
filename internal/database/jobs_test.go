@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/database"
-	"github.com/FeiBaiKin/lumo/internal/testdb"
+	"github.com/FeiBaiKin/gocms/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/testdb"
 )
 
 func TestClaimRunOncePerPeriod(t *testing.T) {

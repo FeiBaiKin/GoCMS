@@ -6,10 +6,10 @@ import (
 	"regexp"
 	"slices"
 
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
-	"github.com/FeiBaiKin/lumo/internal/extension"
-	"github.com/FeiBaiKin/lumo/internal/form"
-	"github.com/FeiBaiKin/lumo/internal/settings"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/extension"
+	"github.com/FeiBaiKin/gocms/internal/form"
+	"github.com/FeiBaiKin/gocms/internal/settings"
 )
 
 // ResourceDecl 是 plugin.yaml 里 spec.resources 的一项：插件自己的一类数据。
@@ -77,7 +77,7 @@ const (
 var resourceKindPattern = regexp.MustCompile(extension.KindPattern)
 
 // ResourceGroup 返回插件资源在 Extension 平面上的分组：每个插件一组，插件之间看不见彼此的数据。
-func ResourceGroup(plugin string) string { return extension.GroupLumo + ".plugin." + plugin }
+func ResourceGroup(plugin string) string { return extension.GroupGoCMS + ".plugin." + plugin }
 
 // ResourceVersion 是插件资源统一使用的版本。
 const ResourceVersion = "v1"

@@ -11,10 +11,10 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
-	"github.com/FeiBaiKin/lumo/internal/api"
-	"github.com/FeiBaiKin/lumo/internal/auth"
-	"github.com/FeiBaiKin/lumo/internal/console"
-	"github.com/FeiBaiKin/lumo/internal/httpx"
+	"github.com/FeiBaiKin/gocms/internal/api"
+	"github.com/FeiBaiKin/gocms/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/console"
+	"github.com/FeiBaiKin/gocms/internal/httpx"
 )
 
 // 三平面路由前缀，定义在 api 包，这里保留别名便于引用与测试。
@@ -111,7 +111,7 @@ func NewRouter(opts *Options) (root chi.Router, planes *api.Planes) {
 	})
 
 	// huma 在此挂上根路由：必须晚于全部 Use、早于任何路由注册。
-	planeOpts := &api.Options{Title: "Lumo API", Version: opts.Version}
+	planeOpts := &api.Options{Title: "GoCMS API", Version: opts.Version}
 	if opts.Authenticator != nil {
 		planeOpts.Resolve = opts.Authenticator.Middleware
 		planeOpts.CSRF = opts.Authenticator.CSRF

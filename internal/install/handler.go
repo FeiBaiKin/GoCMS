@@ -29,7 +29,7 @@ func NewHandler(svc *Service, logger *slog.Logger) *Handler {
 // 浏览器只要带着任何旧 Cookie 过来就会被挡成 401，向导第一步都走不到。
 //
 // 三个端点一律无条件注册，包括已经装好的站点：OpenAPI 规范要稳定。若按运行时状态
-// 条件注册，`lumo openapi` 在不同库上会导出不同的规范，进而污染 Console 的生成类型。
+// 条件注册，`gocms openapi` 在不同库上会导出不同的规范，进而污染 Console 的生成类型。
 // 「能不能装」放在处理器内部判断。
 //
 // 这些端点没有 CSRF 中间件。跨站表单发不出 application/json，而 huma 只解析 JSON

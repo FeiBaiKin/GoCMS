@@ -1,6 +1,6 @@
 import { queryClient } from "@/api/query-client";
 import { appRoutes } from "@/app";
-import { AuthProvider } from "@/components/auth/auth-provider";
+
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -39,12 +39,10 @@ createRoot(container).render(
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider delayDuration={400}>
-          <AuthProvider>
-            <RouterProvider router={router} />
-            {/* 操作结果统一走 toast 播报，顶部居中。
-                成功与失败的区分由图标与文案承担，不靠背景色 */}
-            <Toaster position="top-center" closeButton />
-          </AuthProvider>
+          <RouterProvider router={router} />
+          {/* 操作结果统一走 toast 播报，顶部居中。
+              成功与失败的区分由图标与文案承担，不靠背景色 */}
+          <Toaster position="top-center" closeButton />
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>

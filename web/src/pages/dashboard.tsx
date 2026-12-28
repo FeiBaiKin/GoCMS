@@ -575,7 +575,7 @@ export function DashboardPage() {
                   {count(tags.data)}
                 </Link>
               </DescriptionDetail>
-              <DescriptionTerm>Lumo 版本</DescriptionTerm>
+              <DescriptionTerm>GoCMS 版本</DescriptionTerm>
               <DescriptionDetail className="token">
                 {health.data?.version || "—"}
               </DescriptionDetail>

@@ -100,8 +100,8 @@ func TestFetchFromMirrorInParts(t *testing.T) {
 
 	var mu sync.Mutex
 	var sources []string
-	d := NewDownloader("secret-token", "lumo-test", nil)
-	rel := &Release{Asset: Asset{Name: "lumo.tar.gz", URL: github.URL + "/lumo.tar.gz", Size: int64(len(data)), SHA256: sum}}
+	d := NewDownloader("secret-token", "gocms-test", nil)
+	rel := &Release{Asset: Asset{Name: "gocms.tar.gz", URL: github.URL + "/gocms.tar.gz", Size: int64(len(data)), SHA256: sum}}
 	path, err := d.Fetch(context.Background(), rel, t.TempDir(), []string{mirrorOf(mirror)}, FetchHooks{
 		Source: func(name string) { mu.Lock(); sources = append(sources, name); mu.Unlock() },
 	})
@@ -135,8 +135,8 @@ func TestFetchFallsBackWhenMirrorLies(t *testing.T) {
 
 	var sources []string
 	var mu sync.Mutex
-	d := NewDownloader("", "lumo-test", nil)
-	rel := &Release{Asset: Asset{Name: "lumo.tar.gz", URL: github.URL + "/lumo.tar.gz", Size: int64(len(data)), SHA256: sum}}
+	d := NewDownloader("", "gocms-test", nil)
+	rel := &Release{Asset: Asset{Name: "gocms.tar.gz", URL: github.URL + "/gocms.tar.gz", Size: int64(len(data)), SHA256: sum}}
 	path, err := d.Fetch(context.Background(), rel, t.TempDir(), []string{mirrorOf(liar)}, FetchHooks{
 		Source: func(name string) { mu.Lock(); sources = append(sources, name); mu.Unlock() },
 	})
@@ -164,8 +164,8 @@ func TestFetchResumesBrokenPart(t *testing.T) {
 	github.cut.Store(2)
 
 	var last int64
-	d := NewDownloader("", "lumo-test", nil)
-	rel := &Release{Asset: Asset{Name: "lumo.tar.gz", URL: github.URL + "/lumo.tar.gz", Size: int64(len(data)), SHA256: sum}}
+	d := NewDownloader("", "gocms-test", nil)
+	rel := &Release{Asset: Asset{Name: "gocms.tar.gz", URL: github.URL + "/gocms.tar.gz", Size: int64(len(data)), SHA256: sum}}
 	path, err := d.Fetch(context.Background(), rel, t.TempDir(), nil, FetchHooks{
 		Progress: func(done, _ int64) { atomic.StoreInt64(&last, done) },
 	})

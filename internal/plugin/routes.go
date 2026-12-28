@@ -16,11 +16,11 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/FeiBaiKin/lumo/internal/auth"
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
-	"github.com/FeiBaiKin/lumo/internal/httpx"
-	"github.com/FeiBaiKin/lumo/internal/plugin/wasm"
-	"github.com/FeiBaiKin/lumo/internal/ratelimit"
+	"github.com/FeiBaiKin/gocms/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/httpx"
+	"github.com/FeiBaiKin/gocms/internal/plugin/wasm"
+	"github.com/FeiBaiKin/gocms/internal/ratelimit"
 )
 
 // RoutesPrefix 是插件接口的前缀：/api/v1/plugins/<插件>/<路径>。

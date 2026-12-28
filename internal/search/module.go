@@ -13,7 +13,7 @@ import (
 	"io/fs"
 	"log/slog"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/app"
 )
 
 //go:embed migrations/*.sql

@@ -15,17 +15,17 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/auth"
-	"github.com/FeiBaiKin/lumo/internal/config"
-	"github.com/FeiBaiKin/lumo/internal/console"
-	"github.com/FeiBaiKin/lumo/internal/database"
-	"github.com/FeiBaiKin/lumo/internal/httpx"
-	"github.com/FeiBaiKin/lumo/internal/install"
-	"github.com/FeiBaiKin/lumo/internal/server"
-	"github.com/FeiBaiKin/lumo/internal/settings"
-	"github.com/FeiBaiKin/lumo/internal/version"
-	"github.com/FeiBaiKin/lumo/internal/workdir"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/config"
+	"github.com/FeiBaiKin/gocms/internal/console"
+	"github.com/FeiBaiKin/gocms/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/httpx"
+	"github.com/FeiBaiKin/gocms/internal/install"
+	"github.com/FeiBaiKin/gocms/internal/server"
+	"github.com/FeiBaiKin/gocms/internal/settings"
+	"github.com/FeiBaiKin/gocms/internal/version"
+	"github.com/FeiBaiKin/gocms/internal/workdir"
 )
 
 // runInstallServe 在还没有数据库连接信息时提供服务：只挂安装向导与 Console 静态资源。
@@ -64,7 +64,7 @@ func runInstallServe(cfg config.Config, logger *slog.Logger) (bool, error) {
 	logger.Warn("尚未配置数据库，已进入安装向导模式",
 		slog.String("向导", wizardURL(cfg.Server.Addr)),
 		slog.String("工作目录", dataDir),
-		slog.String("也可以", "直接设 LUMO_DATABASE_DSN 环境变量跳过向导"))
+		slog.String("也可以", "直接设 GOCMS_DATABASE_DSN 环境变量跳过向导"))
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

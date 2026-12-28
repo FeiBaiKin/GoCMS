@@ -79,7 +79,7 @@ import { useRef, useState } from "react";
 
 type ViewMode = "grid" | "list";
 
-const VIEW_KEY = "lumo-console-media-view";
+const VIEW_KEY = "gocms-console-media-view";
 
 function readView(): ViewMode {
   try {

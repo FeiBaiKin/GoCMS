@@ -10,10 +10,10 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/auth/password"
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
-	"github.com/FeiBaiKin/lumo/internal/database"
-	"github.com/FeiBaiKin/lumo/internal/ratelimit"
+	"github.com/FeiBaiKin/gocms/internal/auth/password"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/ratelimit"
 )
 
 // ErrInvalidCredentials 表示登录凭据错误。
@@ -210,7 +210,7 @@ func (s *Service) VerifyPassword(ctx context.Context, userID int64, plain string
 
 // ResetPassword 强制设置新密码并使既有凭据全部失效。
 //
-// 供 `lumo admin reset-password` 与管理员操作使用，不校验旧密码。
+// 供 `gocms admin reset-password` 与管理员操作使用，不校验旧密码。
 func (s *Service) ResetPassword(ctx context.Context, userID int64, newPlain string) error {
 	if err := s.users.UpdatePassword(ctx, userID, newPlain); err != nil {
 		return err

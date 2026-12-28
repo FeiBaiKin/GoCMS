@@ -139,7 +139,7 @@ func parseEngine(name string, templatesFS fs.FS, funcs template.FuncMap) (*Engin
 // rootTemplateName 是每个页面集合的根模板名。
 //
 // 带前后下划线是为了不可能与 collectTemplateNames 产出的 .html 路径相撞。
-const rootTemplateName = "__lumo_theme__"
+const rootTemplateName = "__gocms_theme__"
 
 // collectTemplateNames 列出模板目录下的全部 .html 文件，按相对路径排序。
 //

@@ -17,8 +17,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	lumomail "github.com/FeiBaiKin/lumo/internal/mail"
-	"github.com/FeiBaiKin/lumo/internal/ratelimit"
+	gocmsmail "github.com/FeiBaiKin/gocms/internal/mail"
+	"github.com/FeiBaiKin/gocms/internal/ratelimit"
 )
 
 // 外部网络与邮件：插件对外说话的两条路，都要被授予，都有上限。
@@ -187,7 +187,7 @@ func hostHTTPFetch(ctx context.Context, m *Module, loaded *Loaded, args json.Raw
 		req.Header.Set(key, value)
 	}
 	if req.Header.Get("User-Agent") == "" {
-		req.Header.Set("User-Agent", "Lumo-Plugin/"+loaded.ID())
+		req.Header.Set("User-Agent", "GoCMS-Plugin/"+loaded.ID())
 	}
 	var transport http.RoundTripper = fetchTransport
 	if m.transport != nil {
@@ -258,7 +258,7 @@ func hostMailSend(ctx context.Context, m *Module, loaded *Loaded, args json.RawM
 			return nil, fmt.Errorf("这个小时发的邮件已达上限（%d 封）", mailPerHour)
 		}
 	}
-	msg := &lumomail.Message{To: in.To, Subject: in.Subject, Text: in.Text, HTML: in.HTML}
+	msg := &gocmsmail.Message{To: in.To, Subject: in.Subject, Text: in.Text, HTML: in.HTML}
 	if err := msg.Validate(); err != nil {
 		return nil, err
 	}

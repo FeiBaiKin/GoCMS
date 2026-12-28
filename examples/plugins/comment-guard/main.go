@@ -5,7 +5,7 @@
 // 并在设置页里让站长调规则。
 //
 // 判定只看评论本身：命中关键词、链接太多、邮箱在拒收名单里。示例刻意不调外部服务——
-// 真要接第三方反垃圾，照 capabilities.http 的声明与 lumo.Fetch 的用法替换 judge 即可。
+// 真要接第三方反垃圾，照 capabilities.http 的声明与 gocms.Fetch 的用法替换 judge 即可。
 package main
 
 import (
@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	lumo "github.com/FeiBaiKin/lumo/sdk/go"
+	gocms "github.com/FeiBaiKin/gocms/sdk/go"
 )
 
 // config 是 settings.yaml 里 guard 分组的值。
@@ -27,10 +27,10 @@ type config struct {
 const counterTTL = 35 * 24 * time.Hour
 
 func init() {
-	lumo.OnCommentJudge(judge)
-	lumo.OnComment(lumo.ActionCommentCreated, tally)
-	lumo.OnWidget("guard-report", report)
-	lumo.OnRoute("stats", stats)
+	gocms.OnCommentJudge(judge)
+	gocms.OnComment(gocms.ActionCommentCreated, tally)
+	gocms.OnWidget("guard-report", report)
+	gocms.OnRoute("stats", stats)
 }
 
 // main 是空的：这种模块是「反应器」，被宿主按需调用，自己不跑主循环。
@@ -38,30 +38,30 @@ func init() {
 func main() {}
 
 // judge 在评论入库前判一次：判为垃圾就把结论写回 value。
-func judge(_ *lumo.Context, j *lumo.CommentJudgement) error {
+func judge(_ *gocms.Context, j *gocms.CommentJudgement) error {
 	cfg := loadConfig()
 	reason := reasonFor(cfg, &j.Comment)
 	if reason == "" {
 		return nil
 	}
-	j.Status = lumo.CommentSpam
+	j.Status = gocms.CommentSpam
 	j.Reason = reason
 	// 这里立刻计数：此刻还没有评论 ID，而我们要数的正是「自己拦下了多少条」。
 	// 内核自己的频率与蜜罐判定走不到这里，所以这个数字只算我们的功劳。
-	if _, err := lumo.KV.Incr("spam:"+today(), 1, counterTTL); err != nil {
-		lumo.Warn("记拦截数失败", "error", err)
+	if _, err := gocms.KV.Incr("spam:"+today(), 1, counterTTL); err != nil {
+		gocms.Warn("记拦截数失败", "error", err)
 	}
 	return nil
 }
 
 // tally 收到每条新评论（含被判为垃圾的）记一笔总数。
-func tally(_ *lumo.Context, c *lumo.Comment) error {
-	if _, err := lumo.KV.Incr("total:"+today(), 1, counterTTL); err != nil {
+func tally(_ *gocms.Context, c *gocms.Comment) error {
+	if _, err := gocms.KV.Incr("total:"+today(), 1, counterTTL); err != nil {
 		return err
 	}
 	// 顺手留一条最近记录，后台的资源页会自动出列表。
-	if c.Status == lumo.CommentSpam {
-		_, err := lumo.Resources("SpamLog").Create(map[string]any{
+	if c.Status == gocms.CommentSpam {
+		_, err := gocms.Resources("SpamLog").Create(map[string]any{
 			"author":  c.Author.Name,
 			"content": truncate(c.Content, 200),
 			"postId":  c.Post.ID,
@@ -73,7 +73,7 @@ func tally(_ *lumo.Context, c *lumo.Comment) error {
 }
 
 // report 是侧栏小组件：今天拦下了多少条。
-func report(_ *lumo.Context, _ *lumo.PageInfo) (string, error) {
+func report(_ *gocms.Context, _ *gocms.PageInfo) (string, error) {
 	spam, total, err := todayCounts()
 	if err != nil {
 		return "", err
@@ -87,16 +87,16 @@ func report(_ *lumo.Context, _ *lumo.PageInfo) (string, error) {
 }
 
 // stats 是公开接口：GET /api/v1/plugins/comment-guard/stats。
-func stats(_ *lumo.Context, _ *lumo.Request) (*lumo.Response, error) {
+func stats(_ *gocms.Context, _ *gocms.Request) (*gocms.Response, error) {
 	spam, total, err := todayCounts()
 	if err != nil {
 		return nil, err
 	}
-	return lumo.JSON(200, map[string]any{"date": today(), "spam": spam, "total": total}), nil
+	return gocms.JSON(200, map[string]any{"date": today(), "spam": spam, "total": total}), nil
 }
 
 // reasonFor 给出判为垃圾的理由；不判时返回空串。
-func reasonFor(cfg config, c *lumo.Comment) string {
+func reasonFor(cfg config, c *gocms.Comment) string {
 	body := strings.ToLower(c.Content)
 	for _, word := range lines(cfg.Keywords) {
 		if strings.Contains(body, strings.ToLower(word)) {
@@ -121,8 +121,8 @@ func reasonFor(cfg config, c *lumo.Comment) string {
 // loadConfig 读设置；读不到（还没授予能力之类）就用缺省值。
 func loadConfig() config {
 	cfg := config{MaxLinks: 3}
-	if err := lumo.SettingsInto("guard", &cfg); err != nil {
-		lumo.Warn("读设置失败，按缺省值判定", "error", err)
+	if err := gocms.SettingsInto("guard", &cfg); err != nil {
+		gocms.Warn("读设置失败，按缺省值判定", "error", err)
 	}
 	return cfg
 }
@@ -140,7 +140,7 @@ func todayCounts() (spam, total int64, err error) {
 // counter 读一个计数器；键不存在表示 0，不是错。
 func counter(key string) (int64, error) {
 	var n int64
-	if _, err := lumo.KV.Get(key, &n); err != nil {
+	if _, err := gocms.KV.Get(key, &n); err != nil {
 		return 0, err
 	}
 	return n, nil

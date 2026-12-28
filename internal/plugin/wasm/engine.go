@@ -3,10 +3,10 @@
 // 一个插件就是一个 wasip1 reactor 模块。宿主与插件之间只有一条调用约定（ABI），
 // 往返的消息一律是 JSON：
 //
-//	插件导出 lumo_alloc(size) -> ptr          宿主往插件内存里写请求前先让插件分配
-//	插件导出 lumo_call(ptr, len) -> ptr<<32|len  处理一次请求，返回结果所在的位置
-//	宿主导出 lumo.host_call(ptr, len) -> len   插件发起宿主调用，宿主暂存结果、只回长度
-//	宿主导出 lumo.host_result(ptr)             插件分配好缓冲区后把暂存的结果取走
+//	插件导出 gocms_alloc(size) -> ptr          宿主往插件内存里写请求前先让插件分配
+//	插件导出 gocms_call(ptr, len) -> ptr<<32|len  处理一次请求，返回结果所在的位置
+//	宿主导出 gocms.host_call(ptr, len) -> len   插件发起宿主调用，宿主暂存结果、只回长度
+//	宿主导出 gocms.host_result(ptr)             插件分配好缓冲区后把暂存的结果取走
 //
 // 宿主调用拆成两步，是为了不在宿主函数里反过来调插件的导出函数：Go 编出来的 wasm
 // 不保证能重入，两步交接则全程只有一个方向的调用。
@@ -48,12 +48,12 @@ const (
 
 // 插件模块必须导出的函数。
 const (
-	exportAlloc = "lumo_alloc"
-	exportCall  = "lumo_call"
+	exportAlloc = "gocms_alloc"
+	exportCall  = "gocms_call"
 )
 
 // HostModule 是宿主函数所在的导入模块名。
-const HostModule = "lumo"
+const HostModule = "gocms"
 
 // ErrTimeout 表示调用超时被中断。
 var ErrTimeout = errors.New("插件调用超时")
@@ -254,7 +254,7 @@ func (e *Engine) Load(ctx context.Context, name string, binary []byte) (*Plugin,
 	for _, fn := range []string{exportAlloc, exportCall} {
 		if _, ok := exports[fn]; !ok {
 			_ = compiled.Close(ctx)
-			return nil, fmt.Errorf("插件没有导出 %s：它不是按 Lumo 插件接口编译的", fn)
+			return nil, fmt.Errorf("插件没有导出 %s：它不是按 GoCMS 插件接口编译的", fn)
 		}
 	}
 	for _, def := range compiled.ImportedFunctions() {
@@ -350,7 +350,7 @@ func (p *Plugin) Call(ctx context.Context, req Request, timeout time.Duration) (
 	return envelope.Result, nil
 }
 
-// invoke 把请求写进实例内存并调用 lumo_call，返回结果的副本。
+// invoke 把请求写进实例内存并调用 gocms_call，返回结果的副本。
 func invoke(ctx context.Context, mod api.Module, body []byte) ([]byte, error) {
 	res, err := mod.ExportedFunction(exportAlloc).Call(ctx, uint64(len(body)))
 	if err != nil {

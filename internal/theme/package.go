@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/FeiBaiKin/lumo/internal/pkgzip"
+	"github.com/FeiBaiKin/gocms/internal/pkgzip"
 )
 
 // 主题包的解压限额。主题包来自第三方上传，必须防 zip 炸弹。

@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/logging"
+	"github.com/FeiBaiKin/gocms/internal/logging"
 )
 
 // 扫描上限。日志文件可能有上百 MB，一次查询不能把整个磁盘读进内存。

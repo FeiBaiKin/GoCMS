@@ -3,8 +3,8 @@ package logs
 import (
 	"path/filepath"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/workdir"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/workdir"
 )
 
 // Name 是模块名。
@@ -31,7 +31,7 @@ func (m *Module) Name() string { return Name }
 
 // Register 实现 app.Module：只做装配，不访问数据库。
 //
-// 日志目录的算法必须与 cmd/lumo 里构造写入器时一致，否则页面会去一个空目录里找日志。
+// 日志目录的算法必须与 cmd/gocms 里构造写入器时一致，否则页面会去一个空目录里找日志。
 func (m *Module) Register(a *app.App) error {
 	cfg := a.Config()
 	m.reader = NewReader(filepath.Join(cfg.DataDir, workdir.LogsDirName))

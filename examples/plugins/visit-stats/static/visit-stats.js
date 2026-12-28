@@ -16,7 +16,7 @@
   if (!post || !api) {
     return;
   }
-  const key = `lumo-visit:${post}`;
+  const key = `gocms-visit:${post}`;
   try {
     if (sessionStorage.getItem(key)) {
       return;

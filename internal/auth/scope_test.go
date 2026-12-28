@@ -3,7 +3,7 @@ package auth
 import (
 	"testing"
 
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
 )
 
 // PAT 只能收窄：显式 scope 必须落在调用者权限之内，省略时展开成调用者当前的全部权限。

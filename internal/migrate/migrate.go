@@ -26,9 +26,9 @@ import (
 	"github.com/pressly/goose/v3"
 )
 
-// advisoryLockID 是迁移互斥锁的标识，取自 "lumo.migrate" 的任意稳定常量。
-// 同一实例内所有 Lumo 进程共用它，故不可与其他项目冲突——取值刻意选得足够特异。
-const advisoryLockID int64 = 0x4C554D4F4D4947 // "LUMOMIG"
+// advisoryLockID 是迁移互斥锁的标识，取自 "gocms.migrate" 的任意稳定常量。
+// 同一实例内所有 GoCMS 进程共用它，故不可与其他项目冲突——取值刻意选得足够特异。
+const advisoryLockID int64 = 0x474F434D534D47 // "GOCMSMG"
 
 // CoreName 是核心迁移来源的名称。
 //
@@ -314,7 +314,7 @@ func (m *Migrator) withLock(ctx context.Context, fn func() error) error {
 		// 父 ctx 自身取消/到期不算锁超时，原样报出，避免错误归因。
 		if errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil {
 			return fmt.Errorf(
-				"等待迁移锁超时（%s）：可能有其他实例正在迁移；如确认没有，请检查数据库连接或调大 LUMO_DATABASE_MIGRATION_LOCK_TIMEOUT",
+				"等待迁移锁超时（%s）：可能有其他实例正在迁移；如确认没有，请检查数据库连接或调大 GOCMS_DATABASE_MIGRATION_LOCK_TIMEOUT",
 				m.lockTimeout)
 		}
 		return fmt.Errorf("获取迁移锁: %w", err)

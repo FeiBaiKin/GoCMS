@@ -3,7 +3,7 @@ package account
 import (
 	"net/http"
 
-	"github.com/FeiBaiKin/lumo/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/auth"
 )
 
 // 表单 CSRF 的 Cookie 与字段名。
@@ -11,8 +11,8 @@ import (
 // __Host- 前缀要求 Secure + Path=/ 且不带 Domain，能防止子域写入伪造 Cookie；
 // 但它同时要求 HTTPS，故仅在 secure 模式下启用（与 auth 的会话 Cookie 同一处置）。
 const (
-	formCSRFCookieName       = "lumo_form_csrf"
-	formCSRFCookieNameSecure = "__Host-lumo_form_csrf"
+	formCSRFCookieName       = "gocms_form_csrf"
+	formCSRFCookieNameSecure = "__Host-gocms_form_csrf"
 	// FormCSRFField 是渲染进表单的 hidden 字段名。
 	//
 	// 带下划线前缀是从 Rails / Django 沿用的惯例，读取表单的中间件与扫描工具都认它。

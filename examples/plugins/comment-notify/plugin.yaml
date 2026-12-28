@@ -1,4 +1,4 @@
-apiVersion: io.github.feibaikin.lumo/v1alpha1
+apiVersion: io.github.feibaikin.gocms/v1alpha1
 kind: Plugin
 metadata:
   name: comment-notify
@@ -7,8 +7,8 @@ spec:
   version: 1.0.0
   description: 有访客留言时，用站点自己的 SMTP 给站长发一封通知信，省得一直盯着后台；正文太短的、不需要通知的可以过滤掉。
   author:
-    name: Lumo 示例
-  homepage: https://lumo.xzji.top
+    name: GoCMS 示例
+  homepage: https://gocms.xzji.top
   license: AGPL-3.0
   requires: ">=0.2.0"
   runtime: wasm

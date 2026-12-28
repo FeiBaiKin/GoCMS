@@ -9,8 +9,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/FeiBaiKin/lumo/internal/form"
-	"github.com/FeiBaiKin/lumo/internal/settings"
+	"github.com/FeiBaiKin/gocms/internal/form"
+	"github.com/FeiBaiKin/gocms/internal/settings"
 )
 
 // SettingsGroup 是一个插件的设置分组。

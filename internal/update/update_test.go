@@ -63,7 +63,7 @@ func TestParseMountInfo(t *testing.T) {
 	}
 	// 挂载点里的空格按八进制转义写在表里
 	escaped := "40 22 8:1 / /mnt/my\\040apps rw - ext4 /dev/sdb1 rw\n"
-	if point, _, ok := parseMountInfo(escaped, "/mnt/my apps/lumo"); !ok || point != "/mnt/my apps" {
+	if point, _, ok := parseMountInfo(escaped, "/mnt/my apps/gocms"); !ok || point != "/mnt/my apps" {
 		t.Fatalf("转义过的挂载点没认出来：%q %v", point, ok)
 	}
 }
@@ -87,14 +87,14 @@ func TestDeleteBackupRejectsTraversal(t *testing.T) {
 
 // 校验和是升级的第一道闸：没有清单不装，对不上不装，对不上的文件不留在盘上。
 func TestFetchVerifiesChecksum(t *testing.T) {
-	archive := []byte("pretend this is lumo_9.9.9_linux_amd64.tar.gz")
+	archive := []byte("pretend this is gocms_9.9.9_linux_amd64.tar.gz")
 	sum := sha256.Sum256(archive)
 	good := hex.EncodeToString(sum[:])
 
-	checksums := good + "  lumo.tar.gz\n"
+	checksums := good + "  gocms.tar.gz\n"
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/lumo.tar.gz":
+		case "/gocms.tar.gz":
 			_, _ = w.Write(archive)
 		case "/checksums.txt":
 			_, _ = w.Write([]byte(checksums))
@@ -104,10 +104,10 @@ func TestFetchVerifiesChecksum(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	d := NewDownloader("", "lumo-test", nil)
+	d := NewDownloader("", "gocms-test", nil)
 	release := func() *Release {
 		return &Release{
-			Asset:     Asset{Name: "lumo.tar.gz", URL: srv.URL + "/lumo.tar.gz"},
+			Asset:     Asset{Name: "gocms.tar.gz", URL: srv.URL + "/gocms.tar.gz"},
 			Checksums: Asset{Name: "checksums.txt", URL: srv.URL + "/checksums.txt"},
 		}
 	}
@@ -127,12 +127,12 @@ func TestFetchVerifiesChecksum(t *testing.T) {
 		t.Fatal("没有 checksums.txt 的发布应被拒绝")
 	}
 
-	checksums = "0000000000000000000000000000000000000000000000000000000000000000  lumo.tar.gz\n"
+	checksums = "0000000000000000000000000000000000000000000000000000000000000000  gocms.tar.gz\n"
 	badDir := t.TempDir()
 	if _, err := d.Fetch(context.Background(), release(), badDir, nil, FetchHooks{}); !errors.Is(err, ErrChecksumMismatch) {
 		t.Fatalf("校验和不符应返回 ErrChecksumMismatch，得到 %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(badDir, "lumo.tar.gz")); err == nil {
+	if _, err := os.Stat(filepath.Join(badDir, "gocms.tar.gz")); err == nil {
 		t.Fatal("校验失败的文件留在了盘上")
 	}
 

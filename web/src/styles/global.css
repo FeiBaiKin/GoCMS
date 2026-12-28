@@ -449,24 +449,24 @@
    * 弹窗的居中已经占用了 transform，两者写在同一个属性上会互相覆盖。
    */
   .overlay-in {
-    animation: lumo-overlay-in var(--duration-normal) var(--ease-out);
+    animation: gocms-overlay-in var(--duration-normal) var(--ease-out);
   }
 
   .panel-in {
-    animation: lumo-panel-in var(--duration-normal) var(--ease-out);
+    animation: gocms-panel-in var(--duration-normal) var(--ease-out);
   }
 
   .popover-in {
-    animation: lumo-popover-in var(--duration-fast) var(--ease-out);
+    animation: gocms-popover-in var(--duration-fast) var(--ease-out);
   }
 
   .drawer-in {
-    animation: lumo-drawer-in var(--duration-slow) var(--ease-out);
+    animation: gocms-drawer-in var(--duration-slow) var(--ease-out);
   }
 
   /* 从底部升起的抽屉（窄屏的「更多」导航） */
   .sheet-in {
-    animation: lumo-sheet-in var(--duration-slow) var(--ease-out);
+    animation: gocms-sheet-in var(--duration-slow) var(--ease-out);
   }
 
   /* 实体行的悬停动作：默认极淡，悬停或聚焦时浮出；触屏与窄屏常显 */
@@ -485,7 +485,7 @@
   }
 }
 
-@keyframes lumo-overlay-in {
+@keyframes gocms-overlay-in {
   from {
     opacity: 0;
   }
@@ -494,7 +494,7 @@
   }
 }
 
-@keyframes lumo-panel-in {
+@keyframes gocms-panel-in {
   from {
     opacity: 0;
     scale: 0.985;
@@ -505,7 +505,7 @@
   }
 }
 
-@keyframes lumo-popover-in {
+@keyframes gocms-popover-in {
   from {
     opacity: 0;
     translate: 0 -2px;
@@ -516,7 +516,7 @@
   }
 }
 
-@keyframes lumo-drawer-in {
+@keyframes gocms-drawer-in {
   from {
     translate: -100% 0;
   }
@@ -525,7 +525,7 @@
   }
 }
 
-@keyframes lumo-sheet-in {
+@keyframes gocms-sheet-in {
   from {
     translate: 0 100%;
   }

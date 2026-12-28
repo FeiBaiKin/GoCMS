@@ -4,10 +4,10 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/form"
-	"github.com/FeiBaiKin/lumo/internal/httpx"
-	"github.com/FeiBaiKin/lumo/internal/settings"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/form"
+	"github.com/FeiBaiKin/gocms/internal/httpx"
+	"github.com/FeiBaiKin/gocms/internal/settings"
 )
 
 // GroupSEO 是 SEO 设置分组。

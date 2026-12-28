@@ -1,6 +1,6 @@
-// Command lumo 是 Lumo CMS 的唯一入口。
+// Command gocms 是 GoCMS CMS 的唯一入口。
 //
-// 用法：lumo serve | migrate | admin | openapi | version
+// 用法：gocms serve | migrate | admin | openapi | version
 package main
 
 import (
@@ -18,10 +18,10 @@ import (
 	_ "time/tzdata"
 )
 
-const usage = `Lumo — 用 Go 编写的现代化开源 CMS
+const usage = `GoCMS — 用 Go 编写的现代化开源 CMS
 
 用法：
-  lumo <命令> [参数]
+  gocms <命令> [参数]
 
 命令：
   serve       启动 HTTP 服务
@@ -30,16 +30,16 @@ const usage = `Lumo — 用 Go 编写的现代化开源 CMS
   openapi     导出 OpenAPI 规范（Console 的 TS 客户端由它生成）
   version     输出版本信息
 
-用 "lumo <命令> -h" 查看具体命令的参数。
+用 "gocms <命令> -h" 查看具体命令的参数。
 
 环境变量：
-  LUMO_DATABASE_DSN      数据库连接串（必需，口令不写入配置文件）
-  LUMO_ADDR              监听地址，默认 :8080
-  LUMO_SECURE_COOKIES    会话 Cookie 是否启用 Secure，生产环境应为 true
-  LUMO_TRUSTED_PROXIES   可信反向代理 CIDR，逗号分隔；留空则忽略 X-Forwarded-For
-  LUMO_LOG_LEVEL         日志级别 debug/info/warn/error
-  LUMO_LOG_FORMAT        日志格式 text/json
-  LUMO_DATA_DIR          工作目录，默认 ./data
+  GOCMS_DATABASE_DSN      数据库连接串（必需，口令不写入配置文件）
+  GOCMS_ADDR              监听地址，默认 :8080
+  GOCMS_SECURE_COOKIES    会话 Cookie 是否启用 Secure，生产环境应为 true
+  GOCMS_TRUSTED_PROXIES   可信反向代理 CIDR，逗号分隔；留空则忽略 X-Forwarded-For
+  GOCMS_LOG_LEVEL         日志级别 debug/info/warn/error
+  GOCMS_LOG_FORMAT        日志格式 text/json
+  GOCMS_DATA_DIR          工作目录，默认 ./data
 `
 
 // 复用的字面量，避免同一字符串在多处硬编码后不同步。
@@ -56,7 +56,7 @@ func main() {
 		if errors.Is(err, flag.ErrHelp) {
 			return
 		}
-		fmt.Fprintf(os.Stderr, "lumo: %v\n", err)
+		fmt.Fprintf(os.Stderr, "gocms: %v\n", err)
 		os.Exit(1)
 	}
 }

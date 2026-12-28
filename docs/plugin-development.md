@@ -1,4 +1,4 @@
-# Lumo 插件开发
+# GoCMS 插件开发
 
 插件是给站点加功能的 zip 包，后台上传即可安装，**不需要重启，也不需要碰服务器上的文件**。
 
@@ -96,7 +96,7 @@ comment-guard/
 `plugin.yaml` 是一份 GVK 资源，格式与后台导出的 Extension 资源同一套：
 
 ```yaml
-apiVersion: io.github.feibaikin.lumo/v1alpha1
+apiVersion: io.github.feibaikin.gocms/v1alpha1
 kind: Plugin
 metadata:
   name: comment-guard          # 标识，DNS-1123，同时是安装目录名
@@ -110,7 +110,7 @@ spec:
   homepage: https://example.com/comment-guard
   repo: https://github.com/you/comment-guard
   license: AGPL-3.0
-  requires: ">=0.2.0"          # 所要的 Lumo 版本范围，不满足时装不上
+  requires: ">=0.2.0"          # 所要的 GoCMS 版本范围，不满足时装不上
   runtime: wasm                # 留空为纯声明式
 ```
 
@@ -121,8 +121,8 @@ spec:
 
 - 版本号用于[依赖](#依赖别的插件)与升级判断，也带在静态文件的 `?v=` 上，所以**同一份内容不要复用同一个版本号**。
 - 标识必须与安装目录名一致，否则卸载会删错目录。
-- `requires` 的写法同[依赖](#依赖别的插件)的版本范围。本站的 Lumo 版本不满足时**装不上**，升级被拒时旧版本原样留着；
-  站点回滚到更旧的 Lumo 之后，插件会被自动停用并写明原因。比的只是主次修订号（`0.3.0-rc.1` 按 `0.3.0` 算）；
+- `requires` 的写法同[依赖](#依赖别的插件)的版本范围。本站的 GoCMS 版本不满足时**装不上**，升级被拒时旧版本原样留着；
+  站点回滚到更旧的 GoCMS 之后，插件会被自动停用并写明原因。比的只是主次修订号（`0.3.0-rc.1` 按 `0.3.0` 算）；
   从源码直接构建的开发版（`0.0.0-dev`）不比这一条，免得本地调试时什么都启用不了。
 
 清单、资源、后台页面与设置分组里的 `icon` 取后台登记过的图标名（与 [Lucide](https://lucide.dev/icons/) 同名）。
@@ -144,11 +144,11 @@ spec:
 ```go
 package main
 
-import lumo "github.com/FeiBaiKin/lumo/sdk/go"
+import gocms "github.com/FeiBaiKin/gocms/sdk/go"
 
 func init() {
 	// 登记处理函数。init 是唯一该登记的地方：宿主在加载时就会问一遍
-	lumo.OnComment(lumo.ActionCommentCreated, notify)
+	gocms.OnComment(gocms.ActionCommentCreated, notify)
 }
 
 func main() {}
@@ -157,17 +157,17 @@ func main() {}
 `main` 是空的，因为这个模块是「反应器」——被宿主按需叫起来，自己不跑循环。
 但**它必须存在**，否则 Go 链接会报 `function main is undeclared`。
 
-SDK 是独立模块 `github.com/FeiBaiKin/lumo/sdk/go`，没有第三方依赖，版本号跟着 Lumo 走：
+SDK 是独立模块 `github.com/FeiBaiKin/gocms/sdk/go`，没有第三方依赖，版本号跟着 GoCMS 走：
 
 ```bash
-go get github.com/FeiBaiKin/lumo/sdk/go@v0.2.0
+go get github.com/FeiBaiKin/gocms/sdk/go@v0.2.0
 ```
 
 SDK 的版本与 `requires` 对上最稳妥（`requires: ">=0.2.0"` 就用 v0.2.0 的 SDK）：新版 SDK 里多出来的宿主调用，
-旧版 Lumo 不认。要跟着 Lumo 主干改 SDK 时，在 `go.mod` 里用 `replace` 指向本地的仓库：
+旧版 GoCMS 不认。要跟着 GoCMS 主干改 SDK 时，在 `go.mod` 里用 `replace` 指向本地的仓库：
 
 ```
-replace github.com/FeiBaiKin/lumo/sdk/go => ../path/to/lumo/sdk/go
+replace github.com/FeiBaiKin/gocms/sdk/go => ../path/to/gocms/sdk/go
 ```
 
 登记的处理函数在加载时会与清单**双向核对**：清单里声明了却没登记的，事情派过去时报错；
@@ -177,17 +177,17 @@ SDK 里可用的东西：
 
 | 用途 | 入口 |
 |---|---|
-| 钩子 | `lumo.OnComment` `OnPost` `OnUserRegistered` `OnCommentJudge` `OnContentRender` `OnAction` `OnFilter` |
-| 接口 | `lumo.OnRoute` |
-| 前台 | `lumo.OnSlot` `OnWidget` `OnShortcode` |
-| 定时任务 | `lumo.OnCron` |
-| 数据 | `lumo.KV`、`lumo.Resources(kind)` |
-| 内容 | `lumo.Content` |
-| 外网与邮件 | `lumo.Fetch`、`lumo.SendMail` |
-| 设置与身份 | `lumo.SettingsInto`、`lumo.Self` |
-| 日志 | `lumo.Debug` `Info` `Warn` `Error` |
+| 钩子 | `gocms.OnComment` `OnPost` `OnUserRegistered` `OnCommentJudge` `OnContentRender` `OnAction` `OnFilter` |
+| 接口 | `gocms.OnRoute` |
+| 前台 | `gocms.OnSlot` `OnWidget` `OnShortcode` |
+| 定时任务 | `gocms.OnCron` |
+| 数据 | `gocms.KV`、`gocms.Resources(kind)` |
+| 内容 | `gocms.Content` |
+| 外网与邮件 | `gocms.Fetch`、`gocms.SendMail` |
+| 设置与身份 | `gocms.SettingsInto`、`gocms.Self` |
+| 日志 | `gocms.Debug` `Info` `Warn` `Error` |
 
-`lumo.Content` 这些是包级变量（`var Content contentAPI`），按 `lumo.Content.Posts(...)` 这样用。
+`gocms.Content` 这些是包级变量（`var Content contentAPI`），按 `gocms.Content.Posts(...)` 这样用。
 
 日志写在插件的处理函数里，进站点的日志，后台的日志页能查到，都带插件名。**别把密钥写进日志**。
 
@@ -222,8 +222,8 @@ SDK 里可用的东西：
 | `user.registered` | `User` | 新建了用户，只有公开资料 |
 
 ```go
-func notify(_ *lumo.Context, c *lumo.Comment) error {
-	lumo.Info("新评论", "author", c.Author.Name, "post", c.Post.Title)
+func notify(_ *gocms.Context, c *gocms.Comment) error {
+	gocms.Info("新评论", "author", c.Author.Name, "post", c.Post.Title)
 	return nil
 }
 ```
@@ -240,9 +240,9 @@ func notify(_ *lumo.Context, c *lumo.Comment) error {
 `comment.judge` 在新评论**入库前**跑，此时评论还没有 ID。它只改状态与理由：
 
 ```go
-func judge(_ *lumo.Context, j *lumo.CommentJudgement) error {
+func judge(_ *gocms.Context, j *gocms.CommentJudgement) error {
 	if strings.Contains(j.Comment.Content, "买药") {
-		j.Status = lumo.CommentSpam
+		j.Status = gocms.CommentSpam
 		j.Reason = "命中关键词"
 	}
 	return nil
@@ -267,16 +267,16 @@ func judge(_ *lumo.Context, j *lumo.CommentJudgement) error {
 零碎状态、计数器、缓存。配额 1 万个键、单值 64 KiB。
 
 ```go
-lumo.KV.Set("last-id", 12, 0)                    // 0 表示不过期
-lumo.KV.Get("last-id", &id)                      // 返回 (found, error)
-n, _ := lumo.KV.Incr("views:12", 1, 0)           // 原子自增，返回加完的值
-entries, _ := lumo.KV.List("views:", 200)        // 按前缀列，最多 200 条，按键排序
+gocms.KV.Set("last-id", 12, 0)                    // 0 表示不过期
+gocms.KV.Get("last-id", &id)                      // 返回 (found, error)
+n, _ := gocms.KV.Incr("views:12", 1, 0)           // 原子自增，返回加完的值
+entries, _ := gocms.KV.List("views:", 200)        // 按前缀列，最多 200 条，按键排序
 ```
 
 `Incr` 配 TTL 是常用的组合：按天分键、设 35 天过期，日计数就自己滚动了。
 
 ```go
-lumo.KV.Incr("daily:"+time.Now().UTC().Format("2006-01-02"), 1, 35*24*time.Hour)
+gocms.KV.Incr("daily:"+time.Now().UTC().Format("2006-01-02"), 1, 35*24*time.Hour)
 ```
 
 ### 资源记录
@@ -303,9 +303,9 @@ lumo.KV.Incr("daily:"+time.Now().UTC().Format("2006-01-02"), 1, 35*24*time.Hour)
 ```
 
 ```go
-logs := lumo.Resources("SpamLog")
+logs := gocms.Resources("SpamLog")
 logs.Create(map[string]any{"author": "访客", "content": "……"})
-logs.List(lumo.Query{Match: map[string]any{"postId": 12}, Sort: "createdAt", Desc: true, Limit: 50})
+logs.List(gocms.Query{Match: map[string]any{"postId": 12}, Sort: "createdAt", Desc: true, Limit: 50})
 logs.Patch(id, map[string]any{"content": "改一点点"})   // 局部修改
 ```
 
@@ -338,12 +338,12 @@ logs.Patch(id, map[string]any{"content": "改一点点"})   // 局部修改
 ### 读内容（`content.read`）
 
 ```go
-posts, total, _ := lumo.Content.Posts(lumo.PostQuery{Type: "post", Status: "published", Limit: 10})
-post, _ := lumo.Content.Post(12)
-page, _ := lumo.Content.PostBySlug("page", "about")
-comments, total, _ := lumo.Content.Comments(lumo.CommentQuery{PostID: 12, Status: "pending"})
-user, _ := lumo.Content.User(3)
-terms, _ := lumo.Content.Categories()
+posts, total, _ := gocms.Content.Posts(gocms.PostQuery{Type: "post", Status: "published", Limit: 10})
+post, _ := gocms.Content.Post(12)
+page, _ := gocms.Content.PostBySlug("page", "about")
+comments, total, _ := gocms.Content.Comments(gocms.CommentQuery{PostID: 12, Status: "pending"})
+user, _ := gocms.Content.User(3)
+terms, _ := gocms.Content.Categories()
 ```
 
 回收站里的内容读不到，用户只给公开资料（用户名与显示名，不给邮箱）。
@@ -364,10 +364,10 @@ terms, _ := lumo.Content.Categories()
 `content:unsafe_html` 也不给，它等于允许插件往正文里塞任意脚本。
 
 ```go
-p, _ := lumo.Content.CreatePost(lumo.PostInput{Title: "标题", Raw: "<p>正文</p>", Publish: true})
-lumo.Content.UpdatePost(p.ID, lumo.PostInput{Raw: "<p>改过的正文</p>"})
-lumo.Content.TrashPost("post", p.ID)
-lumo.Content.ModerateComment(7, lumo.CommentApproved)
+p, _ := gocms.Content.CreatePost(gocms.PostInput{Title: "标题", Raw: "<p>正文</p>", Publish: true})
+gocms.Content.UpdatePost(p.ID, gocms.PostInput{Raw: "<p>改过的正文</p>"})
+gocms.Content.TrashPost("post", p.ID)
+gocms.Content.ModerateComment(7, gocms.CommentApproved)
 ```
 
 写入走的是后台同一套流程：渲染、净化、slug 生成、动作派发都一样。
@@ -378,7 +378,7 @@ lumo.Content.ModerateComment(7, lumo.CommentApproved)
 域名要逐个声明，支持 `*.example.com` 这样的一级通配。写 IP、写 `localhost` 都不行。
 
 ```go
-resp, err := lumo.Fetch(lumo.FetchRequest{
+resp, err := gocms.Fetch(gocms.FetchRequest{
 	Method: "POST",
 	URL:    "https://api.example.com/check",
 	Body:   body,
@@ -393,7 +393,7 @@ resp, err := lumo.Fetch(lumo.FetchRequest{
 ### 发邮件（`mail`）
 
 ```go
-lumo.SendMail(lumo.Mail{To: []string{"admin@example.com"}, Subject: "新评论", Text: "……"})
+gocms.SendMail(gocms.Mail{To: []string{"admin@example.com"}, Subject: "新评论", Text: "……"})
 ```
 
 走站点配置的 SMTP 与发送队列，失败会重试。**每个插件每小时最多 30 封**，
@@ -410,9 +410,9 @@ lumo.SendMail(lumo.Mail{To: []string{"admin@example.com"}, Subject: "新评论",
 ```
 
 ```go
-func init() { lumo.OnCron("scan", scan) }
+func init() { gocms.OnCron("scan", scan) }
 
-func scan(ctx *lumo.Context) error { /* ... */ }
+func scan(ctx *gocms.Context) error { /* ... */ }
 ```
 
 - 间隔写法是 Go 时长：`30m`、`1h`、`24h`。**最短 1 分钟，最长 30 天**，最多 10 个任务。
@@ -431,7 +431,7 @@ func scan(ctx *lumo.Context) error { /* ... */ }
 
 ```yaml
   routes:
-    - name: hit                 # 处理函数名，对应 lumo.OnRoute
+    - name: hit                 # 处理函数名，对应 gocms.OnRoute
       method: POST              # 缺省 GET
       path: /hit                # 插件前缀之后的路径，可以有 {参数}
       public: true              # 谁都能调
@@ -453,21 +453,21 @@ GET  /api/v1/plugins/visit-stats/report/12
 命中时静态段多的优先：`/a/b` 比 `/a/{x}` 更具体。路径对得上而方法不对，返回 405 并带上 `Allow` 头。
 
 ```go
-func init() { lumo.OnRoute("hit", hit) }
+func init() { gocms.OnRoute("hit", hit) }
 
-func hit(_ *lumo.Context, req *lumo.Request) (*lumo.Response, error) {
+func hit(_ *gocms.Context, req *gocms.Request) (*gocms.Response, error) {
 	var in struct{ Post int64 `json:"post"` }
 	if err := req.Decode(&in); err != nil {
-		return lumo.Problem(400, "请求体形如 {\"post\": 12}"), nil
+		return gocms.Problem(400, "请求体形如 {\"post\": 12}"), nil
 	}
-	return lumo.JSON(200, map[string]any{"ok": true}), nil
+	return gocms.JSON(200, map[string]any{"ok": true}), nil
 }
 ```
 
 `req` 里有 `Method`、`Path`、`Params`、`Query`、`Headers`（名字都是小写）、`Body`、`IP`、`User`。
 `User` 是[登录用户](#谁能调公开接口与后台接口)，匿名为 nil。
 
-答复用 `lumo.JSON` / `lumo.Text` / `lumo.NoContent` / `lumo.Problem`，或者自己填 `Response`。
+答复用 `gocms.JSON` / `gocms.Text` / `gocms.NoContent` / `gocms.Problem`，或者自己填 `Response`。
 
 ### 谁能调：公开接口与后台接口
 
@@ -492,7 +492,7 @@ func hit(_ *lumo.Context, req *lumo.Request) (*lumo.Response, error) {
   非公开接口直接返回 403。
 
 所以「访问统计」那类脚本不必管令牌；要认人的公开写接口，让前台脚本带上 `X-CSRF-Token` 即可
-（页面里的会话 Cookie 与令牌都在，脚本可以读 `lumo_csrf` 那枚 Cookie 带上）。
+（页面里的会话 Cookie 与令牌都在，脚本可以读 `gocms_csrf` 那枚 Cookie 带上）。
 
 ### 交给插件什么、收回什么
 
@@ -551,9 +551,9 @@ func hit(_ *lumo.Context, req *lumo.Request) (*lumo.Response, error) {
 在 `slots` 里声明要往哪几个插槽放东西，然后：
 
 ```go
-func init() { lumo.OnSlot(lumo.SlotContentAfter, related) }
+func init() { gocms.OnSlot(gocms.SlotContentAfter, related) }
 
-func related(_ *lumo.Context, page *lumo.PageInfo) (string, error) {
+func related(_ *gocms.Context, page *gocms.PageInfo) (string, error) {
 	if page.Post == nil {
 		return "", nil          // 空串表示这次不显示
 	}
@@ -575,9 +575,9 @@ func related(_ *lumo.Context, page *lumo.PageInfo) (string, error) {
 ```
 
 ```go
-func init() { lumo.OnWidget("popular", popular) }
+func init() { gocms.OnWidget("popular", popular) }
 
-func popular(ctx *lumo.Context, page *lumo.PageInfo) (string, error) {
+func popular(ctx *gocms.Context, page *gocms.PageInfo) (string, error) {
 	return `<ul>……</ul>`, nil
 }
 ```
@@ -592,9 +592,9 @@ func popular(ctx *lumo.Context, page *lumo.PageInfo) (string, error) {
 作者在正文里写 `[名字 参数="值"]`，由提供它的插件展开：
 
 ```go
-func init() { lumo.OnShortcode("hello", hello) }
+func init() { gocms.OnShortcode("hello", hello) }
 
-func hello(_ *lumo.Context, sc *lumo.Shortcode) (string, error) {
+func hello(_ *gocms.Context, sc *gocms.Shortcode) (string, error) {
 	return "<p>你好，" + sc.Attr("name", "世界") + "</p>", nil
 }
 ```
@@ -642,7 +642,7 @@ func hello(_ *lumo.Context, sc *lumo.Shortcode) (string, error) {
 <script>
 // 1. 告诉宿主自己的高度，免得 iframe 里出现滚动条
 new ResizeObserver(() => {
-  parent.postMessage({lumo: "height", value: document.body.scrollHeight}, "*");
+  parent.postMessage({gocms: "height", value: document.body.scrollHeight}, "*");
 }).observe(document.body);
 
 // 2. 请宿主代为调用本插件的接口
@@ -650,11 +650,11 @@ let seq = 0;
 const waiting = new Map();
 window.addEventListener("message", (event) => {
   const data = event.data;
-  if (data?.lumo === "response") {
+  if (data?.gocms === "response") {
     waiting.get(data.id)?.(data);
     waiting.delete(data.id);
   }
-  if (data?.lumo === "context") {
+  if (data?.gocms === "context") {
     document.documentElement.dataset.scheme = data.scheme;  // light / dark，跟着后台换
   }
 });
@@ -664,7 +664,7 @@ function call(path, options = {}) {
   return new Promise((resolve) => {
     waiting.set(id, resolve);
     parent.postMessage({
-      lumo: "request", id,
+      gocms: "request", id,
       method: options.method ?? "GET",
       path,                       // 只能落在本插件的接口前缀之下
       query: options.query,       // 查询参数放这里，不要拼进 path
@@ -682,7 +682,7 @@ const {ok, status, data} = await call("/stats");
 - `path` **只能落在本插件的接口前缀之下**，以 `/` 开头，不能带 `..` 或 `?`；查询参数放 `query`。
 - 写请求由宿主转发，`X-CSRF-Token` 由宿主补上——**页面上要按[非公开接口](#谁能调公开接口与后台接口)来声明**，
   因为转发出去的就是管理员的会话。
-- 配色变化时宿主会推一条 `{lumo: "context", scheme, plugin, page}`，跟着它换深浅色即可。
+- 配色变化时宿主会推一条 `{gocms: "context", scheme, plugin, page}`，跟着它换深浅色即可。
 - 高度不报也行，iframe 会撑到视口高度减一点。
 
 ---
@@ -732,8 +732,8 @@ type config struct {
 
 func load() config {
 	cfg := config{MaxLinks: 3}          // 先填上缺省值
-	if err := lumo.SettingsInto("guard", &cfg); err != nil {
-		lumo.Warn("读设置失败，按缺省值走", "error", err)
+	if err := gocms.SettingsInto("guard", &cfg); err != nil {
+		gocms.Warn("读设置失败，按缺省值走", "error", err)
 	}
 	return cfg
 }
@@ -802,7 +802,7 @@ func load() config {
 - **实例全忙不算崩溃。** 并发把 4 个实例占满、排队排到超时，接口回 503，插件照常运行——
   公开接口被刷的时候不该因此把插件停掉。
 - 被自动停用后，后台的插件列表里会写明原因（连续出错、新版本多要了能力、后端加载失败、
-  依赖没就绪、Lumo 版本不对）。修好后由站长手动启用。
+  依赖没就绪、GoCMS 版本不对）。修好后由站长手动启用。
 
 ---
 
@@ -826,7 +826,7 @@ sh examples/plugins/build.sh visit-stats
 
 - 新装的插件是**停用**状态。启用时，声明了能力的会把能力逐条列出来，站长确认后才加载。
 - **升级同一个插件**保持原来的启用状态，除非新版本多要了能力（先停用、等再次确认）或依赖没就绪（先停用并写明缺什么）。
-- 本站的 Lumo 版本不满足 `requires` 的包**装不上**；升级被拒时旧版本原样留着。
+- 本站的 GoCMS 版本不满足 `requires` 的包**装不上**；升级被拒时旧版本原样留着。
 - **卸载**时确认框会列出这个插件名下有多少设置、记录与键值，缺省连数据一起删，
   可以勾「保留数据」；保留的数据列在插件页里，可以单独删，重装同名插件时原样接回。
 
@@ -837,7 +837,7 @@ sh examples/plugins/build.sh visit-stats
 插件代码在沙箱里跑，能碰到什么由 `capabilities` 一项项定，站长逐项确认。你要照看的几件事：
 
 - **别把密钥写进清单或代码。** 清单是明文的，`plugin.wasm` 也能被下载解出来。
-  要密钥就让站长填在设置里，用 `lumo.SettingsInto` 读。
+  要密钥就让站长填在设置里，用 `gocms.SettingsInto` 读。
 - **净化过的片段别再拼未转义的输入。** 宿主会再净化一遍，但你写出来的 HTML 里不该直接
   塞评论正文这类外部内容——`html.EscapeString` 一下。
 - **接口的响应头由宿主把关**，`Set-Cookie` 与 CORS 头写不进去。撞上这条说明设计走偏了：
@@ -864,8 +864,8 @@ sh examples/plugins/build.sh visit-stats
 **插件启用不了，说「依赖的插件没有就绪」。**
 去插件页看它声明的依赖现状：没装就装，没启用就启用，版本不够就升/降。
 
-**装不上，说「插件不支持本站的 Lumo 版本」。**
-`spec.requires` 要的版本比本站新（或旧）。升级 Lumo，或者换一个与本站版本相符的插件版本。
+**装不上，说「插件不支持本站的 GoCMS 版本」。**
+`spec.requires` 要的版本比本站新（或旧）。升级 GoCMS，或者换一个与本站版本相符的插件版本。
 
 **`http.fetch` 被拒。**
 域名要在 `capabilities.http` 里声明（精确域名或 `*.example.com`），写 IP 不行；
@@ -886,7 +886,7 @@ sh examples/plugins/build.sh visit-stats
 ## 附：调用约定（ABI）
 
 用 Go 以外的语言写插件也行，只要编出来的是 wasip1 反应器模块、并守下面这套约定。
-Go SDK（[`sdk/go`](../sdk/go) 的 `abi_wasip1.go` 与 `lumo.go`）是它的参考实现。当前版本是 **1**。
+Go SDK（[`sdk/go`](../sdk/go) 的 `abi_wasip1.go` 与 `gocms.go`）是它的参考实现。当前版本是 **1**。
 
 ### 模块
 
@@ -903,10 +903,10 @@ Go SDK（[`sdk/go`](../sdk/go) 的 `abi_wasip1.go` 与 `lumo.go`）是它的参�
 
 | 函数 | 签名 | 作用 |
 |---|---|---|
-| `lumo_alloc` | `(size i32) -> i32` | 宿主往插件内存里写请求之前，先让插件分配 `size` 字节，返回地址 |
-| `lumo_call` | `(ptr i32, len i32) -> i64` | 处理 `ptr` 处长 `len` 的请求，返回 `结果地址 << 32 \| 结果长度`；结果缓冲区要一直有效，直到下一次 `lumo_call` |
+| `gocms_alloc` | `(size i32) -> i32` | 宿主往插件内存里写请求之前，先让插件分配 `size` 字节，返回地址 |
+| `gocms_call` | `(ptr i32, len i32) -> i64` | 处理 `ptr` 处长 `len` 的请求，返回 `结果地址 << 32 \| 结果长度`；结果缓冲区要一直有效，直到下一次 `gocms_call` |
 
-宿主提供（导入模块名 `lumo`）：
+宿主提供（导入模块名 `gocms`）：
 
 | 函数 | 签名 | 作用 |
 |---|---|---|

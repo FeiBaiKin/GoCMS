@@ -27,8 +27,8 @@ const (
 // 密钥的正规去处是后台「附件存储」里的两个字段（加密入库、接口不回传），
 // 环境变量留给不便改后台的部署。两处都有时以后台为准。
 const (
-	EnvS3AccessKey = "LUMO_S3_ACCESS_KEY"
-	EnvS3SecretKey = "LUMO_S3_SECRET_KEY"
+	EnvS3AccessKey = "GOCMS_S3_ACCESS_KEY"
+	EnvS3SecretKey = "GOCMS_S3_SECRET_KEY"
 )
 
 // ErrMissingS3Credentials 表示没有可用的 S3 凭据。

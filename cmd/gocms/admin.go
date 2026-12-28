@@ -11,17 +11,17 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/FeiBaiKin/lumo/internal/auth"
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
-	"github.com/FeiBaiKin/lumo/internal/config"
-	"github.com/FeiBaiKin/lumo/internal/database"
-	"github.com/FeiBaiKin/lumo/internal/logging"
+	"github.com/FeiBaiKin/gocms/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/config"
+	"github.com/FeiBaiKin/gocms/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/logging"
 )
 
 const adminUsage = `管理命令。
 
 用法：
-  lumo admin <子命令> [参数]
+  gocms admin <子命令> [参数]
 
 子命令：
   create-user      创建用户
@@ -29,8 +29,8 @@ const adminUsage = `管理命令。
   list-users       列出用户
 
 示例：
-  lumo admin create-user -username alice -email alice@example.com -role super-admin
-  lumo admin reset-password -user alice
+  gocms admin create-user -username alice -email alice@example.com -role super-admin
+  gocms admin reset-password -user alice
 `
 
 // runAdmin 分派管理子命令。
@@ -205,7 +205,7 @@ func runListUsers(args []string) error {
 		return fmt.Errorf("查询用户列表: %w", err)
 	}
 	if len(users) == 0 {
-		fmt.Println("暂无用户。可执行 lumo admin create-user 创建。")
+		fmt.Println("暂无用户。可执行 gocms admin create-user 创建。")
 		return nil
 	}
 

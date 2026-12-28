@@ -30,12 +30,12 @@ const RuntimeWasm = "wasm"
 // 与 Extension 平面同一套形态：插件清单本身就是一份 GVK 资源，
 // 将来要把它放进 extensions 表或经 API 暴露，都不必改格式。
 const (
-	APIVersion = "io.github.feibaikin.lumo/v1alpha1"
+	APIVersion = "io.github.feibaikin.gocms/v1alpha1"
 	Kind       = "Plugin"
 )
 
 // legacyAPIVersion 是 0.2.0 时的写法。已装的插件与现有的包还在用，解析时认下并改写成 APIVersion。
-const legacyAPIVersion = "plugin.lumo.run/v1alpha1"
+const legacyAPIVersion = "plugin.gocms.run/v1alpha1"
 
 // ErrInvalidPackage 表示插件包不合法。
 var ErrInvalidPackage = errors.New("插件包不合法")
@@ -94,7 +94,7 @@ type Spec struct {
 	Repo string `yaml:"repo" json:"repo"`
 	// License 是许可证标识。
 	License string `yaml:"license" json:"license"`
-	// Requires 声明所需的 Lumo 版本范围，写法同依赖的 version；留空表示不限制。
+	// Requires 声明所需的 GoCMS 版本范围，写法同依赖的 version；留空表示不限制。
 	// 不满足时装不上，也启用不了（站点回滚到旧版之后）；源码构建的本站版本不比，见 runningVersion。
 	Requires string `yaml:"requires" json:"requires"`
 	// Dependencies 声明本插件要用到的别的插件与版本范围，如 name: comment-guard、version: ">=1.0.0"。

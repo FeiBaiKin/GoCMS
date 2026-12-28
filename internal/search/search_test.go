@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/content"
-	"github.com/FeiBaiKin/lumo/internal/media"
-	"github.com/FeiBaiKin/lumo/internal/migrate"
-	"github.com/FeiBaiKin/lumo/internal/taxonomy"
-	"github.com/FeiBaiKin/lumo/internal/testdb"
+	"github.com/FeiBaiKin/gocms/internal/content"
+	"github.com/FeiBaiKin/gocms/internal/media"
+	"github.com/FeiBaiKin/gocms/internal/migrate"
+	"github.com/FeiBaiKin/gocms/internal/taxonomy"
+	"github.com/FeiBaiKin/gocms/internal/testdb"
 )
 
 func TestTokenizeAndTSQuery(t *testing.T) {
@@ -49,30 +49,30 @@ func TestStoreIndexAndSearch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := m.Up(ctx); err != nil {
-		t.Fatalf("迁移失败: %v", err)
+	if upErr := m.Up(ctx); upErr != nil {
+		t.Fatalf("迁移失败: %v", upErr)
 	}
 
 	var authorID int64
-	if err := db.NewRaw(`
+	if authorErr := db.NewRaw(`
 INSERT INTO users (username, email, password_hash, display_name)
 VALUES ('author', 'author@example.com', 'hash', 'Author')
-RETURNING id`).Scan(ctx, &authorID); err != nil {
-		t.Fatalf("写入测试作者: %v", err)
+RETURNING id`).Scan(ctx, &authorID); authorErr != nil {
+		t.Fatalf("写入测试作者: %v", authorErr)
 	}
 
 	now := time.Now().UTC().Truncate(time.Microsecond)
 	insertPost := func(slug, title, excerpt, html, status, visibility string) int64 {
 		t.Helper()
 		var id int64
-		err := db.NewRaw(`
+		insertErr := db.NewRaw(`
 INSERT INTO posts (type, slug, title, excerpt, raw, raw_type, content, status, visibility, author_id, published_at, created_at, updated_at)
 VALUES ('post', ?, ?, ?, ?, 'markdown', ?, ?, ?, ?, ?, ?, ?)
 RETURNING id`,
 			slug, title, excerpt, html, html, status, visibility, authorID, now, now, now,
 		).Scan(ctx, &id)
-		if err != nil {
-			t.Fatalf("写入测试文章 %s: %v", slug, err)
+		if insertErr != nil {
+			t.Fatalf("写入测试文章 %s: %v", slug, insertErr)
 		}
 		return id
 	}
@@ -91,8 +91,8 @@ RETURNING id`,
 		t.Fatalf("待索引数应为 4，实际 %d", len(stale))
 	}
 	for i := range stale {
-		if err := store.Index(ctx, &stale[i]); err != nil {
-			t.Fatalf("建索引失败: %v", err)
+		if idxErr := store.Index(ctx, &stale[i]); idxErr != nil {
+			t.Fatalf("建索引失败: %v", idxErr)
 		}
 	}
 

@@ -15,7 +15,7 @@ import (
 )
 
 // binaryStem 是发布产物里主程序的名字，与 .goreleaser.yaml 的 binary 一致。
-const binaryStem = "lumo"
+const binaryStem = "gocms"
 
 const binaryPerm os.FileMode = 0o755
 const backupPerm os.FileMode = 0o700
@@ -101,7 +101,7 @@ func (i *Installer) Install(ctx context.Context, archivePath string, expect Vers
 }
 
 func (i *Installer) stage(archivePath string) (string, error) {
-	f, err := os.CreateTemp(i.env.Dir, ".lumo-new-*"+exeExt())
+	f, err := os.CreateTemp(i.env.Dir, ".gocms-new-*"+exeExt())
 	if err != nil {
 		return "", fmt.Errorf("在程序目录创建临时文件: %w", err)
 	}
@@ -124,7 +124,7 @@ func (i *Installer) stageWeb(archivePath string) (string, error) {
 	if mkErr := os.MkdirAll(parent, 0o755); mkErr != nil {
 		return "", fmt.Errorf("创建前端父目录: %w", mkErr)
 	}
-	staging, err := os.MkdirTemp(parent, ".lumo-web-new-*")
+	staging, err := os.MkdirTemp(parent, ".gocms-web-new-*")
 	if err != nil {
 		return "", fmt.Errorf("创建前端暂存目录: %w", err)
 	}

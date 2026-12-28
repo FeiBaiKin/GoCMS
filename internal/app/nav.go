@@ -33,7 +33,7 @@ type NavItem struct {
 	// Icon 是图标名，取值来自 console/src/lib/icons.ts 的登记表。
 	//
 	// 后端只能给出名字，而两侧之间没有编译期约束：写了登记表里没有的名字，
-	// 前端只会画一个默认图标，界面上不会有任何提示。故由 cmd/lumo 的契约测试盯着。
+	// 前端只会画一个默认图标，界面上不会有任何提示。故由 cmd/gocms 的契约测试盯着。
 	Icon string
 	// Group 是所属分组的 Name。
 	Group string

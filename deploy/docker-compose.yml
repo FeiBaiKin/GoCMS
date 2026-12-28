@@ -1,12 +1,12 @@
-# Lumo 生产部署：应用 + PostgreSQL 17。
+# GoCMS 生产部署：应用 + PostgreSQL 17。
 #
 #   cd deploy
 #   cp .env.example .env      # 然后把 POSTGRES_PASSWORD 填上
 #   docker compose up -d
 #
-# 口令含 @ : / ? # % 等特殊字符时还需填 LUMO_DATABASE_DSN（见 .env.example）。
+# 口令含 @ : / ? # % 等特殊字符时还需填 GOCMS_DATABASE_DSN（见 .env.example）。
 #
-#   docker compose exec -it lumo /lumo admin create-user \
+#   docker compose exec -it gocms /gocms admin create-user \
 #     -username admin -email you@example.com -role super-admin
 #
 # 最后这步必须带 -it：口令从终端读取且不回显，没有 TTY 时命令会直接失败
@@ -14,15 +14,15 @@
 #
 # TLS 不在这里终结，前面应有一层反向代理。
 
-name: lumo
+name: gocms
 
 services:
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-lumo}
-      POSTGRES_USER: ${POSTGRES_USER:-lumo}
+      POSTGRES_DB: ${POSTGRES_DB:-gocms}
+      POSTGRES_USER: ${POSTGRES_USER:-gocms}
       # 刻意不给默认值：没填就让 compose 当场报错退出，
       # 而不是用一个人人都知道的弱口令把数据库跑起来。
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请先在 deploy/.env 中设置 POSTGRES_PASSWORD}
@@ -31,18 +31,18 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      # lumo 靠 depends_on 等这条变绿。首次启动 PG 要建库建角色，
+      # gocms 靠 depends_on 等这条变绿。首次启动 PG 要建库建角色，
       # 没有它应用会在库还没准备好时连接失败并退出。
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lumo} -d ${POSTGRES_DB:-lumo}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gocms} -d ${POSTGRES_DB:-gocms}"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 30s
     # 刻意不映射端口：数据库只在 compose 内部网络里被应用访问。
-    # 要用 psql 连它：docker compose exec postgres psql -U lumo -d lumo
+    # 要用 psql 连它：docker compose exec postgres psql -U gocms -d gocms
 
-  lumo:
-    image: ghcr.io/feibaikin/lumo:latest
+  gocms:
+    image: ghcr.io/feibaikin/gocms:latest
     # 想从源码构建（改了代码、或想验证本地改动）：docker compose up -d --build
     build:
       context: ..
@@ -51,10 +51,10 @@ services:
     # stop_grace_period 必须严格大于应用的停机总预算，否则正常部署重启时
     # Compose 会在优雅关闭完成前发 SIGKILL。预算按代码里的值算：
     #   HTTP 排空   = server.shutdownTimeout 默认 15s（internal/config/config.go）
-    #   模块清理    = app.Close 的 15s（cmd/lumo/serve.go 用同一 ShutdownTimeout，
+    #   模块清理    = app.Close 的 15s（cmd/gocms/serve.go 用同一 ShutdownTimeout，
     #                 邮件队列在这段期限内限时排空）
     #   合计上限    = 15s + 15s = 30s，另留 10s 余量 → 40s
-    # 若调大 LUMO_SHUTDOWN_TIMEOUT，这里需同步调大（至少 2×该值 + 余量）。
+    # 若调大 GOCMS_SHUTDOWN_TIMEOUT，这里需同步调大（至少 2×该值 + 余量）。
     stop_grace_period: 40s
     depends_on:
       postgres:
@@ -63,45 +63,45 @@ services:
       # DSN 只走环境变量，口令一律不进配置文件。
       #
       # 口令分两个变量保存：POSTGRES_PASSWORD 是原始口令，原样交给 PostgreSQL
-      # 初始化；LUMO_DATABASE_DSN 是应用用的完整 URL，其中的口令段必须百分号
-      # 编码。不填 LUMO_DATABASE_DSN 时按组件拼默认值，仅适用于字母、数字等
+      # 初始化；GOCMS_DATABASE_DSN 是应用用的完整 URL，其中的口令段必须百分号
+      # 编码。不填 GOCMS_DATABASE_DSN 时按组件拼默认值，仅适用于字母、数字等
       # URL 安全口令（快速开始路径）；含 @ : / ? # % 时必须单独提供 DSN，
       # 否则库保存的是编码后的串、客户端却用解码值，首次部署就连不上。
       # 详见 .env.example。
-      LUMO_DATABASE_DSN: ${LUMO_DATABASE_DSN:-postgres://${POSTGRES_USER:-lumo}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-lumo}?sslmode=disable}
+      GOCMS_DATABASE_DSN: ${GOCMS_DATABASE_DSN:-postgres://${POSTGRES_USER:-gocms}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-gocms}?sslmode=disable}
       # 站点对外地址，用于 canonical / sitemap / 订阅源的绝对链接。
       # 留空时 sitemap 与订阅源明确返回 503，而不是产出相对地址。
-      LUMO_EXTERNAL_URL: ${LUMO_EXTERNAL_URL:-}
+      GOCMS_EXTERNAL_URL: ${GOCMS_EXTERNAL_URL:-}
       # 反代终结 HTTPS 后**必须**改成 true，否则会话 Cookie 不带 Secure 与 __Host- 前缀。
       # 但在纯 HTTP 下开它会让登录「成功后立刻失效」（浏览器不保存该 Cookie）。
-      LUMO_SECURE_COOKIES: ${LUMO_SECURE_COOKIES:-false}
+      GOCMS_SECURE_COOKIES: ${GOCMS_SECURE_COOKIES:-false}
       # 可信反代网段，留空 = 不采信任何 X-Forwarded-For，一律用直连地址。
       # 反代也在本 compose 网络里时，填该网络的网段（默认 172.16.0.0/12 覆盖得到）。
-      LUMO_TRUSTED_PROXIES: ${LUMO_TRUSTED_PROXIES:-}
-      LUMO_LOG_LEVEL: ${LUMO_LOG_LEVEL:-info}
+      GOCMS_TRUSTED_PROXIES: ${GOCMS_TRUSTED_PROXIES:-}
+      GOCMS_LOG_LEVEL: ${GOCMS_LOG_LEVEL:-info}
       # 容器日志默认走 json，便于 docker logs 之后的采集。
-      LUMO_LOG_FORMAT: ${LUMO_LOG_FORMAT:-json}
+      GOCMS_LOG_FORMAT: ${GOCMS_LOG_FORMAT:-json}
       # SMTP 口令与 S3 密钥在后台填，加密后存进 /data（见下面的卷）。
-      # 这三个是兜底，后台没填时生效；多实例部署用 LUMO_SECRET_KEY 统一主密钥。
-      LUMO_SMTP_PASSWORD: ${LUMO_SMTP_PASSWORD:-}
-      LUMO_S3_ACCESS_KEY: ${LUMO_S3_ACCESS_KEY:-}
-      LUMO_S3_SECRET_KEY: ${LUMO_S3_SECRET_KEY:-}
-      LUMO_SECRET_KEY: ${LUMO_SECRET_KEY:-}
+      # 这三个是兜底，后台没填时生效；多实例部署用 GOCMS_SECRET_KEY 统一主密钥。
+      GOCMS_SMTP_PASSWORD: ${GOCMS_SMTP_PASSWORD:-}
+      GOCMS_S3_ACCESS_KEY: ${GOCMS_S3_ACCESS_KEY:-}
+      GOCMS_S3_SECRET_KEY: ${GOCMS_S3_SECRET_KEY:-}
+      GOCMS_SECRET_KEY: ${GOCMS_SECRET_KEY:-}
     ports:
       # 默认只绑回环：TLS 交给前面的反向代理。
-      # 要直接对公网暴露，把 .env 里的 LUMO_BIND 改成 0.0.0.0:8080 —— 那是明文 HTTP，
-      # 此时务必让 LUMO_SECURE_COOKIES 保持 false，否则登录不上。
-      - "${LUMO_BIND:-127.0.0.1:8080}:8080"
+      # 要直接对公网暴露，把 .env 里的 GOCMS_BIND 改成 0.0.0.0:8080 —— 那是明文 HTTP，
+      # 此时务必让 GOCMS_SECURE_COOKIES 保持 false，否则登录不上。
+      - "${GOCMS_BIND:-127.0.0.1:8080}:8080"
     volumes:
       # 数据、主题与插件分卷持久化：首次创建命名卷时会自动带入镜像内的默认主题与 nonroot 属主。
-      - lumodata:/data
-      - lumothemes:/themes
-      - lumoplugins:/plugins
+      - gocmsdata:/data
+      - gocmsthemes:/themes
+      - gocmsplugins:/plugins
     # 没有 healthcheck：运行镜像是 distroless，容器内既没有 shell 也没有 curl/wget。
     # 需要探活时从外部请求 /healthz（进程存活）或 /readyz（额外探测数据库，可用于摘流）。
 
 volumes:
   pgdata:
-  lumodata:
-  lumothemes:
-  lumoplugins:
+  gocmsdata:
+  gocmsthemes:
+  gocmsplugins:

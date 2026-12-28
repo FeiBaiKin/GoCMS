@@ -9,7 +9,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
-	"github.com/FeiBaiKin/lumo/internal/httpx"
+	"github.com/FeiBaiKin/gocms/internal/httpx"
 )
 
 // errorLogger 记录 5xx 的内部错误。huma.NewError 本身是包级变量，这里同样只能是进程级。

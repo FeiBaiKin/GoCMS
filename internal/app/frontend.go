@@ -5,7 +5,7 @@ import (
 	"html/template"
 	"sync"
 
-	"github.com/FeiBaiKin/lumo/internal/hooks"
+	"github.com/FeiBaiKin/gocms/internal/hooks"
 )
 
 // Frontend 是插件往前台页面里放东西的入口：插槽、侧栏小组件与短代码。

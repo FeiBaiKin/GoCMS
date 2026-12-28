@@ -13,7 +13,7 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/extension"
+	"github.com/FeiBaiKin/gocms/internal/extension"
 )
 
 // 插件数据的配额。插件来自第三方，存多少由宿主说了算。

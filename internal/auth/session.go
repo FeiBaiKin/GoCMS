@@ -21,10 +21,10 @@ import (
 // __Host- 前缀要求 Secure + Path=/ 且不带 Domain，能防止子域写入伪造 Cookie；
 // 但它同时要求 HTTPS，故仅在 secure 模式下启用（见 cookieName）。
 const (
-	sessionCookieName       = "lumo_session"
-	sessionCookieNameSecure = "__Host-lumo_session"
-	csrfCookieName          = "lumo_csrf"
-	csrfCookieNameSecure    = "__Host-lumo_csrf"
+	sessionCookieName       = "gocms_session"
+	sessionCookieNameSecure = "__Host-gocms_session"
+	csrfCookieName          = "gocms_csrf"
+	csrfCookieNameSecure    = "__Host-gocms_csrf"
 
 	// CSRFHeaderName 是前端提交 CSRF 令牌的请求头。
 	CSRFHeaderName = "X-CSRF-Token"

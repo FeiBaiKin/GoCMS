@@ -65,6 +65,6 @@ func Get() Info {
 
 // String 返回单行可读版本描述。
 func (i Info) String() string {
-	return fmt.Sprintf("lumo %s (commit %s, built %s, %s, %s)",
+	return fmt.Sprintf("gocms %s (commit %s, built %s, %s, %s)",
 		i.Version, i.Commit, i.Date, i.GoVersion, i.Platform)
 }

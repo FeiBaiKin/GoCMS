@@ -1,8 +1,8 @@
 package comment
 
 import (
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/form"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/form"
 )
 
 // GroupComment 是评论设置分组。

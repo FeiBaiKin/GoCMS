@@ -18,7 +18,7 @@ export type Problem = components["schemas"]["Problem"];
 export type ErrorDetail = components["schemas"]["ErrorDetail"];
 
 /** 双提交模式下 CSRF 令牌所在的 Cookie；HTTPS 下服务端改用 `__Host-` 前缀。 */
-const CSRF_COOKIES = ["__Host-lumo_csrf", "lumo_csrf"];
+const CSRF_COOKIES = ["__Host-gocms_csrf", "gocms_csrf"];
 
 const CSRF_HEADER = "X-CSRF-Token";
 

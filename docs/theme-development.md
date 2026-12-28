@@ -1,6 +1,6 @@
-# Lumo 主题开发
+# GoCMS 主题开发
 
-Lumo 的访客前台由服务端模板渲染。一个主题就是一个 zip 包，后台上传即可切换，
+GoCMS 的访客前台由服务端模板渲染。一个主题就是一个 zip 包，后台上传即可切换，
 **不需要重启，也不需要碰服务器上的任何文件**。
 
 本文是主题作者的完整参考。授权、能否闭源、能否出售那些问题在 [THEMES.md](./THEMES.md)，
@@ -110,7 +110,7 @@ author: 你的名字        # ≤ 64 字
 homepage: https://...  # 主题主页
 repo: https://...      # 源码仓库
 license: MIT           # 许可证标识
-requireLumo: 0.1.0     # 所需的最低 Lumo 版本，留空表示不限制
+requireGoCMS: 0.1.0     # 所需的最低 GoCMS 版本，留空表示不限制
 ```
 
 **未知字段一律报错。** 把 `label` 拼成 `lable` 不会被静默忽略，安装时就会告诉你——
@@ -125,7 +125,7 @@ requireLumo: 0.1.0     # 所需的最低 Lumo 版本，留空表示不限制
 选它而不是别的模板语言，是因为主题是第三方代码，XSS 面就在主题里，
 而 `html/template` 是少数做**上下文感知转义**的实现：同一个变量出现在
 HTML 文本、属性、URL、JavaScript 里，它会各自用不同的转义规则。
-代价是模板语法不如 Jinja 顺手，Lumo 用 layout/partial 约定和一套函数库来补。
+代价是模板语法不如 Jinja 顺手，GoCMS 用 layout/partial 约定和一套函数库来补。
 
 ### 必需与可选模板
 
@@ -160,7 +160,7 @@ HTML 文本、属性、URL、JavaScript 里，它会各自用不同的转义规�
 
 ### layout 与 partial
 
-Go 的模板没有继承，只有「定义块 + 调用块」。Lumo 的约定是：
+Go 的模板没有继承，只有「定义块 + 调用块」。GoCMS 的约定是：
 **页面模板调用骨架，骨架回调页面定义的 `main` 块**。
 
 `templates/layouts/base.html`：
@@ -647,7 +647,7 @@ widget:
 改一次模板重打一次 zip 上传，没法工作。开发模式让模板改动自动重载、静态资源不缓存：
 
 ```bash
-LUMO_THEME_DEV=1 ./lumo serve
+GOCMS_THEME_DEV=1 ./gocms serve
 ```
 
 开着它的时候，直接改 `themes/<你的主题>/` 下的文件，刷新浏览器就能看到。
@@ -703,7 +703,7 @@ zip 根目录下应该直接是 `theme.yaml`，不能套一层 `mytheme/`。
 ## 常见问题
 
 **改了模板没反应？**
-要么启动时开 `LUMO_THEME_DEV=1` 自动热重载，要么改完后到后台「外观 → 主题」详情里点「重新载入模板」。
+要么启动时开 `GOCMS_THEME_DEV=1` 自动热重载，要么改完后到后台「外观 → 主题」详情里点「重新载入模板」。
 
 **partial 里 `.Site.Title` 是空的？**
 调用时漏了那个点：`{{ template "partials/header.html" . }}`。

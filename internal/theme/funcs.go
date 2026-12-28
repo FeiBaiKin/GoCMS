@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/content"
+	"github.com/FeiBaiKin/gocms/internal/content"
 )
 
 // defaultDateLayout 是 date 函数的缺省格式。

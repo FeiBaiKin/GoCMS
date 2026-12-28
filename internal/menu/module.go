@@ -10,8 +10,8 @@ import (
 	"io/fs"
 	"log/slog"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
 )
 
 //go:embed migrations/*.sql

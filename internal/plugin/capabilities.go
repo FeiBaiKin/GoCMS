@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
 )
 
 // Capabilities 是插件要用的宿主能力，写在 plugin.yaml 的 spec.capabilities 里。

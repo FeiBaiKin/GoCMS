@@ -7,8 +7,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/FeiBaiKin/lumo/internal/mail"
-	"github.com/FeiBaiKin/lumo/internal/settings"
+	"github.com/FeiBaiKin/gocms/internal/mail"
+	"github.com/FeiBaiKin/gocms/internal/settings"
 )
 
 // 站点信息读不到时的兜底站名。

@@ -11,7 +11,7 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/auth"
 )
 
 // 令牌用途。与 account_tokens 表的 account_tokens_purpose CHECK 一一对应：

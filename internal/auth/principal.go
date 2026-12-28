@@ -3,7 +3,7 @@ package auth
 import (
 	"context"
 
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
 )
 
 // AuthMethod 标识请求的认证方式。

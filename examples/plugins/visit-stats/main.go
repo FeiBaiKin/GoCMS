@@ -17,7 +17,7 @@ import (
 	"sort"
 	"time"
 
-	lumo "github.com/FeiBaiKin/lumo/sdk/go"
+	gocms "github.com/FeiBaiKin/gocms/sdk/go"
 )
 
 // config 是 settings.yaml 里 stats 分组的值。
@@ -54,12 +54,12 @@ const (
 )
 
 func init() {
-	lumo.OnRoute("hit", hit)
-	lumo.OnPost(lumo.ActionPostPublished, remember)
-	lumo.OnPost(lumo.ActionPostUpdated, remember)
-	lumo.OnPost(lumo.ActionPostTrashed, forget)
-	lumo.OnWidget("popular", popular)
-	lumo.OnSlot(lumo.SlotContentAfter, views)
+	gocms.OnRoute("hit", hit)
+	gocms.OnPost(gocms.ActionPostPublished, remember)
+	gocms.OnPost(gocms.ActionPostUpdated, remember)
+	gocms.OnPost(gocms.ActionPostTrashed, forget)
+	gocms.OnWidget("popular", popular)
+	gocms.OnSlot(gocms.SlotContentAfter, views)
 }
 
 func main() {}
@@ -67,7 +67,7 @@ func main() {}
 // views 是正文之后的插槽：这篇文章被打开过几次。
 //
 // 插槽与小组件一样是访客打开页面时同步跑的，所以只读一个键就返回，不做重活。
-func views(_ *lumo.Context, page *lumo.PageInfo) (string, error) {
+func views(_ *gocms.Context, page *gocms.PageInfo) (string, error) {
 	if page.Post == nil {
 		return "", nil
 	}
@@ -82,19 +82,19 @@ func views(_ *lumo.Context, page *lumo.PageInfo) (string, error) {
 //
 // 公开接口不认人，也没有 CSRF 令牌的要求，正适合这种由前台脚本发起的埋点。
 // 只认站上已发布、公开的文章，其余 id 一律忽略：否则谁都能拿一堆假 id 把键值存储灌满。
-func hit(_ *lumo.Context, req *lumo.Request) (*lumo.Response, error) {
+func hit(_ *gocms.Context, req *gocms.Request) (*gocms.Response, error) {
 	var in struct {
 		Post int64 `json:"post"`
 	}
 	if err := req.Decode(&in); err != nil || in.Post <= 0 {
-		return lumo.Problem(400, "请求体形如 {\"post\": 12}"), nil
+		return gocms.Problem(400, "请求体形如 {\"post\": 12}"), nil
 	}
 	cfg := loadConfig()
 	if !cfg.Track {
-		return lumo.NoContent(), nil
+		return gocms.NoContent(), nil
 	}
 	var meta postMeta
-	known, err := lumo.KV.Get(metaKey(in.Post), &meta)
+	known, err := gocms.KV.Get(metaKey(in.Post), &meta)
 	if err != nil {
 		return nil, err
 	}
@@ -102,24 +102,24 @@ func hit(_ *lumo.Context, req *lumo.Request) (*lumo.Response, error) {
 		// 装插件之前就有的文章、或从回收站捞回来的，在这里补登记。读不到（不存在、
 		// 宿主出错）与不该露面一样处理：这一下不计，也不给回打的脚本报错。
 		if visible, err := sync(in.Post); err != nil || !visible {
-			return lumo.NoContent(), nil
+			return gocms.NoContent(), nil
 		}
 	}
-	n, err := lumo.KV.Incr(viewsKey(in.Post), 1, 0)
+	n, err := gocms.KV.Incr(viewsKey(in.Post), 1, 0)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := lumo.KV.Incr(dailyPrefix+day(), 1, dailyTTL); err != nil {
+	if _, err := gocms.KV.Incr(dailyPrefix+day(), 1, dailyTTL); err != nil {
 		return nil, err
 	}
 	if err := bump(in.Post, n); err != nil {
 		return nil, err
 	}
-	return lumo.NoContent(), nil
+	return gocms.NoContent(), nil
 }
 
 // remember 在文章发布或更新时重新登记：标题可能改了，也可能改成了私密。
-func remember(_ *lumo.Context, p *lumo.Post) error {
+func remember(_ *gocms.Context, p *gocms.Post) error {
 	if p.ID <= 0 {
 		return nil
 	}
@@ -128,32 +128,32 @@ func remember(_ *lumo.Context, p *lumo.Post) error {
 }
 
 // forget 在文章进回收站时把它从排行榜上撤下来，计数留着不动。
-func forget(_ *lumo.Context, p *lumo.Post) error {
+func forget(_ *gocms.Context, p *gocms.Post) error {
 	return hide(p.ID)
 }
 
 // sync 按站上的现状登记一篇：已发布且公开的记下标题与路径，其余的撤出前台。
 func sync(id int64) (visible bool, err error) {
-	post, err := lumo.Content.Post(id)
+	post, err := gocms.Content.Post(id)
 	if err != nil {
 		return false, err
 	}
 	if post.Status != "published" || post.Visibility != "public" {
 		return false, hide(id)
 	}
-	return true, lumo.KV.Set(metaKey(id), postMeta{Title: post.Title, Path: post.Path}, 0)
+	return true, gocms.KV.Set(metaKey(id), postMeta{Title: post.Title, Path: post.Path}, 0)
 }
 
 // hide 让一篇不再在前台露面：题头与计数都留着，只清掉路径并撤出热门榜。
 func hide(id int64) error {
 	var meta postMeta
-	found, err := lumo.KV.Get(metaKey(id), &meta)
+	found, err := gocms.KV.Get(metaKey(id), &meta)
 	if err != nil {
 		return err
 	}
 	if found && meta.Path != "" {
 		meta.Path = ""
-		if err := lumo.KV.Set(metaKey(id), meta, 0); err != nil {
+		if err := gocms.KV.Set(metaKey(id), meta, 0); err != nil {
 			return err
 		}
 	}
@@ -170,7 +170,7 @@ func hide(id int64) error {
 	if len(kept) == len(top) {
 		return nil
 	}
-	return lumo.KV.Set(topKey, kept, 0)
+	return gocms.KV.Set(topKey, kept, 0)
 }
 
 // bump 把一篇的最新次数写进热门榜；够不上榜的不写，省一次存储。
@@ -196,11 +196,11 @@ func bump(id, n int64) error {
 	if len(top) > topSize {
 		top = top[:topSize]
 	}
-	return lumo.KV.Set(topKey, top, 0)
+	return gocms.KV.Set(topKey, top, 0)
 }
 
 // popular 是侧栏小组件：按浏览次数列出前几篇。读热门榜一个键，再读上榜几篇的题头。
-func popular(_ *lumo.Context, _ *lumo.PageInfo) (string, error) {
+func popular(_ *gocms.Context, _ *gocms.PageInfo) (string, error) {
 	cfg := loadConfig()
 	want := cfg.TopCount
 	if want <= 0 {
@@ -217,7 +217,7 @@ func popular(_ *lumo.Context, _ *lumo.PageInfo) (string, error) {
 			break
 		}
 		var meta postMeta
-		if found, err := lumo.KV.Get(metaKey(e.ID), &meta); err != nil || !found || meta.Path == "" {
+		if found, err := gocms.KV.Get(metaKey(e.ID), &meta); err != nil || !found || meta.Path == "" {
 			continue
 		}
 		out += fmt.Sprintf(`<li><a href="%s">%s</a> <span class="visit-count">%d</span></li>`,
@@ -232,7 +232,7 @@ func popular(_ *lumo.Context, _ *lumo.PageInfo) (string, error) {
 
 func loadTop() ([]topEntry, error) {
 	var top []topEntry
-	if _, err := lumo.KV.Get(topKey, &top); err != nil {
+	if _, err := gocms.KV.Get(topKey, &top); err != nil {
 		return nil, err
 	}
 	return top, nil
@@ -241,8 +241,8 @@ func loadTop() ([]topEntry, error) {
 // loadConfig 读设置；读不到就用缺省值。
 func loadConfig() config {
 	cfg := config{Track: true, TopCount: 5}
-	if err := lumo.SettingsInto("stats", &cfg); err != nil {
-		lumo.Warn("读设置失败，按缺省值统计", "error", err)
+	if err := gocms.SettingsInto("stats", &cfg); err != nil {
+		gocms.Warn("读设置失败，按缺省值统计", "error", err)
 	}
 	return cfg
 }
@@ -250,7 +250,7 @@ func loadConfig() config {
 // counter 读一篇文章的次数；键不存在表示 0，不是错。
 func counter(id int64) (int64, error) {
 	var n int64
-	if _, err := lumo.KV.Get(viewsKey(id), &n); err != nil {
+	if _, err := gocms.KV.Get(viewsKey(id), &n); err != nil {
 		return 0, err
 	}
 	return n, nil

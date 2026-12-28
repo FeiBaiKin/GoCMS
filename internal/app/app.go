@@ -8,8 +8,8 @@ import (
 	"log/slog"
 	"sort"
 
-	"github.com/FeiBaiKin/lumo/internal/config"
-	"github.com/FeiBaiKin/lumo/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/config"
+	"github.com/FeiBaiKin/gocms/internal/database"
 )
 
 // App 是模块注册与共享依赖的中心。

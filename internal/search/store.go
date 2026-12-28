@@ -8,7 +8,7 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/content"
+	"github.com/FeiBaiKin/gocms/internal/content"
 )
 
 // publicFilter 是前台可见性条件，与主题前台保持逐字一致：

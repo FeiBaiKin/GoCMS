@@ -1,6 +1,6 @@
 package app
 
-import "github.com/FeiBaiKin/lumo/internal/auth/perm"
+import "github.com/FeiBaiKin/gocms/internal/auth/perm"
 
 // CorePermissions 返回核心自身引入的权限声明。
 //

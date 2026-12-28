@@ -111,7 +111,7 @@ export function AboutPage() {
             />
             <CardBody>
               <DescriptionList>
-                <DescriptionTerm>Lumo 版本</DescriptionTerm>
+                <DescriptionTerm>GoCMS 版本</DescriptionTerm>
                 <DescriptionDetail className="token">
                   {build.isLoading ? (
                     <Skeleton className="h-4 w-32" />
@@ -237,7 +237,7 @@ export function AboutPage() {
             </p>
             <p className="flex items-start gap-2">
               <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-              Lumo 以 AGPL-3.0 发布，并附带插件与主题接口例外条款。
+              GoCMS 以 AGPL-3.0 发布，并附带插件与主题接口例外条款。
             </p>
           </CardBody>
         </Card>

@@ -5,7 +5,7 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/ratelimit"
+	"github.com/FeiBaiKin/gocms/internal/ratelimit"
 )
 
 // CoreKey 是核心认证栈在 app 容器里的登记名。

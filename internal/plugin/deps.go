@@ -10,7 +10,7 @@ import (
 
 // Dependency 是 plugin.yaml 里 spec.dependencies 的一项：本插件要用到的另一个插件。
 //
-// 与 spec.requires 分工不同：requires 说的是「要哪个版本的 Lumo」，这里说的是「要哪个插件」。
+// 与 spec.requires 分工不同：requires 说的是「要哪个版本的 GoCMS」，这里说的是「要哪个插件」。
 type Dependency struct {
 	// Name 是被依赖插件的标识。
 	Name string `yaml:"name" json:"name"`
@@ -28,7 +28,7 @@ const maxDependencies = 20
 var ErrMissingDeps = errors.New("依赖的插件没有就绪")
 
 // 因依赖而停用时记下的原因都以「依赖」开头：依赖的状态变了之后，要靠它认出哪些原因该跟着改写。
-// 其余由系统记下的原因（崩溃、要重新确认、后端加载失败、Lumo 版本不对）都不以它开头。
+// 其余由系统记下的原因（崩溃、要重新确认、后端加载失败、GoCMS 版本不对）都不以它开头。
 const dependencyReasonMark = "依赖"
 
 // reasonDepsReady 是依赖补齐之后改写成的原因；插件仍停着，等站长点。

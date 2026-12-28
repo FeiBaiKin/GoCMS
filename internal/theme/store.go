@@ -14,8 +14,8 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/content"
-	"github.com/FeiBaiKin/lumo/internal/taxonomy"
+	"github.com/FeiBaiKin/gocms/internal/content"
+	"github.com/FeiBaiKin/gocms/internal/taxonomy"
 )
 
 // 前台路径前缀，与 internal/seo、internal/menu 的约定保持一致。

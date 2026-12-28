@@ -1,4 +1,4 @@
-import { useAuth } from "@/components/auth/auth-provider";
+import { AuthProvider, useAuth } from "@/components/auth/auth-provider";
 import { AppShell } from "@/components/layout/app-shell";
 import { LogoMark } from "@/components/layout/logo";
 import { DashboardPage } from "@/pages/dashboard";
@@ -8,7 +8,7 @@ import { NotFoundPage } from "@/pages/not-found";
 import { APP_ROUTES } from "@/pages/routes";
 import { Suspense, lazy } from "react";
 import type { RouteObject } from "react-router";
-import { Navigate, useLocation } from "react-router";
+import { Navigate, Outlet, useLocation } from "react-router";
 
 /**
  * 安装向导按需加载。
@@ -88,9 +88,8 @@ export function appRoutes(): RouteObject[] {
   }).filter((route): route is RouteObject => route !== null);
 
   return [
-    { path: "/login", element: <LoginPage /> },
-    // 安装向导同样绕开守卫：站点还没装好时没有任何账号可以登录，
-    // 放进下面那一层只会被 RequireAuth 弹回登录页。
+    // 安装向导完全绕开 AuthProvider：安装模式下服务端不挂载 /auth 路由，
+    // 避免向导页发出必然 404 的会话探测请求。
     {
       path: "/install",
       element: (
@@ -101,14 +100,24 @@ export function appRoutes(): RouteObject[] {
     },
     {
       element: (
-        <RequireAuth>
-          <AppShell />
-        </RequireAuth>
+        <AuthProvider>
+          <Outlet />
+        </AuthProvider>
       ),
       children: [
-        { index: true, element: <DashboardPage /> },
-        ...pages,
-        { path: "*", element: <NotFoundPage /> },
+        { path: "/login", element: <LoginPage /> },
+        {
+          element: (
+            <RequireAuth>
+              <AppShell />
+            </RequireAuth>
+          ),
+          children: [
+            { index: true, element: <DashboardPage /> },
+            ...pages,
+            { path: "*", element: <NotFoundPage /> },
+          ],
+        },
       ],
     },
   ];

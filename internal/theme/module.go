@@ -18,11 +18,11 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
-	"github.com/FeiBaiKin/lumo/internal/favorite"
-	"github.com/FeiBaiKin/lumo/internal/search"
-	"github.com/FeiBaiKin/lumo/internal/settings"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/favorite"
+	"github.com/FeiBaiKin/gocms/internal/search"
+	"github.com/FeiBaiKin/gocms/internal/settings"
 )
 
 func devModeEnabled() bool {
@@ -37,7 +37,7 @@ var migrationFS embed.FS
 const Name = "theme"
 
 // EnvDevMode 开启主题开发模式：模板改动自动重载、静态资源不缓存。
-const EnvDevMode = "LUMO_THEME_DEV"
+const EnvDevMode = "GOCMS_THEME_DEV"
 
 // Module 是主题模块。
 type Module struct {

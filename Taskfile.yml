@@ -1,11 +1,11 @@
-# Lumo 任务编排
+# GoCMS 任务编排
 # 安装 Task：go install github.com/go-task/task/v3/cmd/task@latest
 version: "3"
 
 vars:
-  BINARY: lumo{{exeExt}}
+  BINARY: gocms{{exeExt}}
   BUILD_TAGS: nodynamic
-  MODULE: github.com/FeiBaiKin/lumo
+  MODULE: github.com/FeiBaiKin/gocms
   PKG_VERSION: "{{.MODULE}}/internal/version"
   WEB_DIR: web
   DIST_DIR: web/dist
@@ -54,19 +54,19 @@ tasks:
       - golangci-lint run
 
   test:
-    desc: 运行 Go 测试（集成测试需设 LUMO_TEST_DSN，指向库名含 test 的库；没设时跳过）
+    desc: 运行 Go 测试（集成测试需设 GOCMS_TEST_DSN，指向库名含 test 的库；没设时跳过）
     cmds:
       - go test -tags {{.BUILD_TAGS}} -count=1 ./...
 
   build:
     desc: 构建后端二进制
     cmds:
-      - go build -tags {{.BUILD_TAGS}} -trimpath -ldflags="{{.LDFLAGS}}" -o {{.BINARY}} ./cmd/lumo
+      - go build -tags {{.BUILD_TAGS}} -trimpath -ldflags="{{.LDFLAGS}}" -o {{.BINARY}} ./cmd/gocms
 
   run:
     desc: 本地运行后端（开发用）
     cmds:
-      - go run -tags {{.BUILD_TAGS}} ./cmd/lumo {{.CLI_ARGS}}
+      - go run -tags {{.BUILD_TAGS}} ./cmd/gocms {{.CLI_ARGS}}
 
   # ---------- 前端（web/） ----------
 
@@ -95,7 +95,7 @@ tasks:
     aliases: ["console:api"]
     desc: 导出 OpenAPI 规范并重新生成前端 TS 客户端类型
     cmds:
-      - go run -tags {{.BUILD_TAGS}} ./cmd/lumo openapi -o {{.WEB_DIR}}/openapi/openapi.json
+      - go run -tags {{.BUILD_TAGS}} ./cmd/gocms openapi -o {{.WEB_DIR}}/openapi/openapi.json
       - task: web:api:types
 
   web:api:types:

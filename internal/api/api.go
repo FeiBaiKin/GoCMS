@@ -11,7 +11,7 @@ import (
 	"github.com/danielgtaylor/huma/v2/adapters/humachi"
 	"github.com/go-chi/chi/v5"
 
-	"github.com/FeiBaiKin/lumo/internal/httpx"
+	"github.com/FeiBaiKin/gocms/internal/httpx"
 )
 
 // 三平面路由前缀。
@@ -162,14 +162,14 @@ func NewConfig(title, version string) huma.Config {
 		SecuritySession: {
 			Type: "apiKey",
 			In:   "cookie",
-			Name: "lumo_session",
-			Description: "Console 登录后由服务端下发的会话 Cookie（HTTPS 下名为 __Host-lumo_session）；" +
+			Name: "gocms_session",
+			Description: "Console 登录后由服务端下发的会话 Cookie（HTTPS 下名为 __Host-gocms_session）；" +
 				"非安全方法还须携带 X-CSRF-Token 请求头。",
 		},
 		SecurityBearer: {
 			Type:         "http",
 			Scheme:       "bearer",
-			BearerFormat: "lumo_pat_…",
+			BearerFormat: "gocms_pat_…",
 			Description:  "Personal Access Token，供无头调用；不需要 CSRF 令牌。",
 		},
 	}

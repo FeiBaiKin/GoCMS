@@ -3,7 +3,7 @@ package plugin
 import (
 	"testing"
 
-	"github.com/FeiBaiKin/lumo/internal/extension"
+	"github.com/FeiBaiKin/gocms/internal/extension"
 )
 
 // 0.2.0 写的 apiVersion 照样认，并改写成现行写法；别的写法拒绝。

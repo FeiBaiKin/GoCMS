@@ -42,7 +42,7 @@ const (
 // 类型与控件是两件事：同为 string，可以是单行文本、多行文本、颜色或图片。
 // 类型决定「什么值算合法」，控件决定「用什么方式让人填」。
 // 每个 Widget 都对应 console/src/components/form/controls.tsx 里的一个控件，
-// 两边对不上时由 cmd/lumo 的契约测试拦下。
+// 两边对不上时由 cmd/gocms 的契约测试拦下。
 type Widget string
 
 // 全部控件。前 11 个是 Console 表单引擎第二版就有的，其余为本次扩充。

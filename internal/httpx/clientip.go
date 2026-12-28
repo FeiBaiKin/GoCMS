@@ -113,7 +113,7 @@ func (r *ClientIPResolver) ClientIP(req *http.Request) string {
 	return remote.String()
 }
 
-// Middleware 把解析出的客户端 IP 注入请求头 X-Lumo-Client-IP，供下游读取。
+// Middleware 把解析出的客户端 IP 注入请求头 X-GoCMS-Client-IP，供下游读取。
 //
 // 不修改 r.RemoteAddr：那正是 middleware.RealIP 的问题所在——
 // 覆盖原始值会让后续代码再也无法判断链路是否可信。
@@ -131,7 +131,7 @@ func (r *ClientIPResolver) Middleware(next http.Handler) http.Handler {
 }
 
 // ClientIPHeader 是内部传递客户端 IP 的请求头名。
-const ClientIPHeader = "X-Lumo-Client-IP"
+const ClientIPHeader = "X-GoCMS-Client-IP"
 
 // clientIPKey 是 context 中客户端 IP 的键。
 type clientIPKey struct{}

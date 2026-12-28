@@ -10,8 +10,8 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/auth/password"
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/auth/password"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
 )
 
 // 错误哨兵。
@@ -96,7 +96,7 @@ type CreateUserParams struct {
 	Roles       []string
 	// EmailVerified 为真时把 email_verified_at 一并写上。
 	//
-	// 后台建号（Console 用户管理、`lumo admin create-user`、Bootstrap）一律传 true：
+	// 后台建号（Console 用户管理、`gocms admin create-user`、Bootstrap）一律传 true：
 	// 管理员当面给的账号再要求对方去收信毫无意义，而且站点没配 SMTP 时那封信根本发不出去。
 	// 只有前台自助注册传 false —— 那条路径上的账号必须自己证明邮箱可达。
 	EmailVerified bool

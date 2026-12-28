@@ -223,9 +223,12 @@ function defaultFor(field: FieldSchema): unknown {
     case "switch":
       return false;
     case "number":
+    case "slider":
       return undefined;
     case "repeater":
     case "list":
+    case "multiselect":
+    case "images":
       return [];
     case "group":
       return {};
@@ -246,7 +249,8 @@ function normalize(field: FieldSchema, value: unknown): unknown {
   switch (widget) {
     case "switch":
       return Boolean(value);
-    case "number": {
+    case "number":
+    case "slider": {
       if (value === "" || value === null || value === undefined) {
         return undefined;
       }
@@ -255,6 +259,8 @@ function normalize(field: FieldSchema, value: unknown): unknown {
     }
     case "repeater":
     case "list":
+    case "multiselect":
+    case "images":
       return Array.isArray(value) ? value : [];
     case "group":
       return value && typeof value === "object" && !Array.isArray(value)
@@ -332,7 +338,7 @@ export function validateField(
     }
   }
 
-  if (widget === "number") {
+  if (widget === "number" || widget === "slider") {
     const num = Number(value);
     if (!Number.isFinite(num)) {
       return "请填写数字";

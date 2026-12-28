@@ -13,11 +13,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/auth"
-	"github.com/FeiBaiKin/lumo/internal/seo"
-	"github.com/FeiBaiKin/lumo/internal/settings"
-	"github.com/FeiBaiKin/lumo/internal/version"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/seo"
+	"github.com/FeiBaiKin/gocms/internal/settings"
+	"github.com/FeiBaiKin/gocms/internal/version"
 )
 
 // FormCSRFFunc 为本次响应准备一枚表单 CSRF 令牌并返回明文。
@@ -409,10 +409,10 @@ func currentUser(ctx context.Context) *CurrentUserView {
 func (r *Renderer) siteContext(ctx context.Context) SiteContext {
 	info := version.Get()
 	out := SiteContext{
-		Title:     "Lumo",
+		Title:     "GoCMS",
 		Language:  "zh-CN",
 		Now:       time.Now(),
-		Generator: "Lumo " + info.Version,
+		Generator: "GoCMS " + info.Version,
 	}
 	if r.settings == nil {
 		return out

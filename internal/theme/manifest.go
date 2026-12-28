@@ -9,8 +9,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/form"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/form"
 )
 
 // 主题包内的固定文件名。
@@ -65,8 +65,8 @@ type Manifest struct {
 	Repo string `yaml:"repo" json:"repo"`
 	// License 是许可证标识。
 	License string `yaml:"license" json:"license"`
-	// RequireLumo 声明所需的最低 Lumo 版本，形如 0.1.0；留空表示不限制。
-	RequireLumo string `yaml:"requireLumo" json:"requireLumo"`
+	// RequireGoCMS 声明所需的最低 GoCMS 版本，形如 0.1.0；留空表示不限制。
+	RequireGoCMS string `yaml:"requireGoCMS" json:"requireGoCMS"`
 }
 
 // parseManifest 解析并校验 theme.yaml。
@@ -94,8 +94,8 @@ func parseManifest(data []byte) (*Manifest, error) {
 	if !versionPattern.MatchString(m.Version) || len(m.Version) > maxVersionLength {
 		return nil, fmt.Errorf("%w：version %q 须形如 1.0.0", ErrInvalidPackage, m.Version)
 	}
-	if m.RequireLumo != "" && !versionPattern.MatchString(m.RequireLumo) {
-		return nil, fmt.Errorf("%w：requireLumo %q 须形如 1.0.0", ErrInvalidPackage, m.RequireLumo)
+	if m.RequireGoCMS != "" && !versionPattern.MatchString(m.RequireGoCMS) {
+		return nil, fmt.Errorf("%w：requireGoCMS %q 须形如 1.0.0", ErrInvalidPackage, m.RequireGoCMS)
 	}
 
 	limits := []struct {

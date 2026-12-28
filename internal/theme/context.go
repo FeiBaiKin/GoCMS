@@ -5,11 +5,11 @@ import (
 	"html/template"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/hooks"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/hooks"
 
-	"github.com/FeiBaiKin/lumo/internal/content"
-	"github.com/FeiBaiKin/lumo/internal/taxonomy"
+	"github.com/FeiBaiKin/gocms/internal/content"
+	"github.com/FeiBaiKin/gocms/internal/taxonomy"
 )
 
 // 路由种类。每种路由注入固定的、有文档的上下文，
@@ -243,7 +243,7 @@ type SiteContext struct {
 	FaviconURL string
 	// Now 是渲染时刻，已按站点时区换算，供页脚年份一类用途。
 	Now time.Time
-	// Generator 是生成器标识，形如 Lumo 1.0.0。
+	// Generator 是生成器标识，形如 GoCMS 1.0.0。
 	Generator string
 }
 

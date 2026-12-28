@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/plugin/wasm"
-	"github.com/FeiBaiKin/lumo/internal/plugin/wasm/wasmtest"
+	"github.com/FeiBaiKin/gocms/internal/plugin/wasm"
+	"github.com/FeiBaiKin/gocms/internal/plugin/wasm/wasmtest"
 )
 
 // hostLog 记下插件发起的宿主调用。
@@ -167,7 +167,7 @@ func TestRejectsModuleWithoutABI(t *testing.T) {
 	defer func() { _ = engine.Close(ctx) }()
 	empty := []byte{0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00}
 	if _, err := engine.Load(ctx, "empty", empty); err == nil {
-		t.Fatal("没有导出 lumo_alloc / lumo_call 的模块应被拒绝")
+		t.Fatal("没有导出 gocms_alloc / gocms_call 的模块应被拒绝")
 	}
 	if _, err := engine.Load(ctx, "junk", []byte("not wasm")); err == nil {
 		t.Fatal("不是 wasm 的内容应被拒绝")

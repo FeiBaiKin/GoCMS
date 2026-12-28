@@ -10,13 +10,13 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
-	"github.com/FeiBaiKin/lumo/internal/api"
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/auth"
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
-	"github.com/FeiBaiKin/lumo/internal/hooks"
-	"github.com/FeiBaiKin/lumo/internal/slug"
-	"github.com/FeiBaiKin/lumo/internal/taxonomy"
+	"github.com/FeiBaiKin/gocms/internal/api"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/hooks"
+	"github.com/FeiBaiKin/gocms/internal/slug"
+	"github.com/FeiBaiKin/gocms/internal/taxonomy"
 )
 
 // maxSlugRetries 是自动生成的 slug 冲突时追加序号重试的上限。

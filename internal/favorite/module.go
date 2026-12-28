@@ -12,7 +12,7 @@ import (
 	"embed"
 	"io/fs"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/app"
 )
 
 //go:embed migrations/*.sql

@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/database"
-	"github.com/FeiBaiKin/lumo/internal/plugin/wasm"
+	"github.com/FeiBaiKin/gocms/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/plugin/wasm"
 )
 
 // CronJob 是 plugin.yaml 里 spec.cron 的一项：按固定间隔在后台运行的任务。

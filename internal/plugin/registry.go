@@ -13,7 +13,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/FeiBaiKin/lumo/internal/plugin/wasm"
+	"github.com/FeiBaiKin/gocms/internal/plugin/wasm"
 )
 
 // ErrConsentRequired 表示插件要用的能力还没征得站长同意。
@@ -79,8 +79,8 @@ type Registry struct {
 	data   *DataStore
 	logger *slog.Logger
 	engine *wasm.Engine
-	// lumoVersion 是本站 Lumo 的版本号，用来核对 spec.requires。
-	lumoVersion string
+	// gocmsVersion 是本站 GoCMS 的版本号，用来核对 spec.requires。
+	gocmsVersion string
 
 	mu      sync.RWMutex
 	plugins map[string]*Loaded
@@ -95,20 +95,20 @@ type RegistryOptions struct {
 	// Data 是插件自己的数据（设置、键值、资源记录）；卸载时按站长的选择清除或保留。
 	Data   *DataStore
 	Logger *slog.Logger
-	// LumoVersion 是本站 Lumo 的版本号，用来核对 spec.requires；空串表示不核对。
-	LumoVersion string
+	// GoCMSVersion 是本站 GoCMS 的版本号，用来核对 spec.requires；空串表示不核对。
+	GoCMSVersion string
 }
 
 // NewRegistry 构造 Registry。此时不读盘也不读库——那是 Load 的事。
 func NewRegistry(opts *RegistryOptions) *Registry {
 	return &Registry{
-		root:        opts.Root,
-		store:       opts.Store,
-		data:        opts.Data,
-		logger:      opts.Logger,
-		plugins:     map[string]*Loaded{},
-		lumoVersion: opts.LumoVersion,
-		broken:      map[string]string{},
+		root:         opts.Root,
+		store:        opts.Store,
+		data:         opts.Data,
+		logger:       opts.Logger,
+		plugins:      map[string]*Loaded{},
+		gocmsVersion: opts.GoCMSVersion,
+		broken:       map[string]string{},
 	}
 }
 
@@ -333,7 +333,7 @@ func (r *Registry) Install(ctx context.Context, reader io.ReaderAt, size int64) 
 //
 // 声明了依赖的插件，依赖没就绪时返回 ErrMissingDeps——装得上但启用不了，
 // 依赖可以在这之后安装，故这道理到用时才查。停用一个插件会连带停用依赖它的插件。
-// Lumo 版本不满足 spec.requires 时返回 ErrIncompatible（装的时候已经挡过，站点回滚后才会遇到）。
+// GoCMS 版本不满足 spec.requires 时返回 ErrIncompatible（装的时候已经挡过，站点回滚后才会遇到）。
 func (r *Registry) SetEnabled(ctx context.Context, name string, enabled, accept bool) error {
 	loaded, ok := r.Get(name)
 	if !ok {
@@ -421,7 +421,7 @@ func (r *Registry) Suspend(ctx context.Context, name, reason string) {
 	r.disableDependents(ctx, name, "停用")
 }
 
-// startOrSuspend 启动一个启用中插件的后端；需要重新确认、Lumo 版本不对、依赖没就绪
+// startOrSuspend 启动一个启用中插件的后端；需要重新确认、GoCMS 版本不对、依赖没就绪
 // 或启动失败的，停用并记下原因。
 func (r *Registry) startOrSuspend(ctx context.Context, loaded *Loaded) {
 	// 启动顺序里排在前面的依赖起不来时，已经把它连带停掉了

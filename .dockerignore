@@ -1,5 +1,5 @@
 # Docker 构建上下文排除表。
-# 构建上下文是仓库根（compose 里 context: ..），不排的话本机的 53 MB lumo.exe、
+# 构建上下文是仓库根（compose 里 context: ..），不排的话本机的 53 MB gocms.exe、
 # node_modules 与 data/ 都会被打包发给 daemon。
 
 .git
@@ -9,8 +9,8 @@
 .dockerignore
 
 # 本机构建产物：镜像里的二进制由 Dockerfile 自己编，不复用宿主机的。
-/lumo
-/lumo.exe
+/gocms
+/gocms.exe
 *.test
 
 # 前端依赖与产物：镜像里 npm ci 重装、vite 重新构建。

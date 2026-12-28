@@ -20,7 +20,7 @@ import (
 type Environment struct {
 	// Executable 是当前二进制的绝对路径，已解开符号链接。
 	//
-	// 解符号链接是必须的：不少部署把 /usr/local/bin/lumo 指到带版本号的实体文件，
+	// 解符号链接是必须的：不少部署把 /usr/local/bin/gocms 指到带版本号的实体文件，
 	// 替换链接本身会把那套版本管理弄乱，而替换实体才是站长想要的。
 	Executable string
 	// Dir 是二进制所在目录，新版本先落到这里再原地改名。
@@ -168,7 +168,7 @@ func inContainer() bool {
 // 不看权限位：容器的只读挂载、SELinux、Windows 的 ACL 都能让权限位看着没问题
 // 而写入照样失败。唯一可靠的检查就是写一次。
 func dirWritable(dir string) bool {
-	f, err := os.CreateTemp(dir, ".lumo-writable-*")
+	f, err := os.CreateTemp(dir, ".gocms-writable-*")
 	if err != nil {
 		return false
 	}

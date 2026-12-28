@@ -14,7 +14,7 @@ func TestOpenRejectsForeignNames(t *testing.T) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "lumo-2026-09-24.log"), []byte("{}\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "gocms-2026-09-24.log"), []byte("{}\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(root, "secret.key"), []byte("k"), 0o600); err != nil {
@@ -22,15 +22,15 @@ func TestOpenRejectsForeignNames(t *testing.T) {
 	}
 	r := NewReader(dir)
 
-	f, _, err := r.Open("lumo-2026-09-24.log")
+	f, _, err := r.Open("gocms-2026-09-24.log")
 	if err != nil {
 		t.Fatalf("合法的日志文件打不开：%v", err)
 	}
 	_ = f.Close()
 
 	for _, name := range []string{
-		"../secret.key", "..", "lumo-2026-09-24.log/../../secret.key", `..\secret.key`,
-		"secret.key", "lumo-2026-09-24.txt", "lumo-latest.log", "",
+		"../secret.key", "..", "gocms-2026-09-24.log/../../secret.key", `..\secret.key`,
+		"secret.key", "gocms-2026-09-24.txt", "gocms-latest.log", "",
 	} {
 		if f, _, err := r.Open(name); !errors.Is(err, ErrBadFileName) {
 			if f != nil {

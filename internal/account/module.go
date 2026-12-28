@@ -19,14 +19,14 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/auth"
-	"github.com/FeiBaiKin/lumo/internal/database"
-	"github.com/FeiBaiKin/lumo/internal/mail"
-	"github.com/FeiBaiKin/lumo/internal/media"
-	"github.com/FeiBaiKin/lumo/internal/ratelimit"
-	"github.com/FeiBaiKin/lumo/internal/settings"
-	"github.com/FeiBaiKin/lumo/internal/theme"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/mail"
+	"github.com/FeiBaiKin/gocms/internal/media"
+	"github.com/FeiBaiKin/gocms/internal/ratelimit"
+	"github.com/FeiBaiKin/gocms/internal/settings"
+	"github.com/FeiBaiKin/gocms/internal/theme"
 )
 
 // Name 是模块名，也是迁移版本表的后缀（goose_db_version_account）。
@@ -95,11 +95,11 @@ func (m *Module) Register(a *app.App) error {
 	m.events = a.Events()
 	m.settings = settings.From(a)
 	m.mail = mail.From(a)
-	// media 排在 account 之前装配（见 cmd/lumo/modules.go），此时它的上传服务已登记。
+	// media 排在 account 之前装配（见 cmd/gocms/modules.go），此时它的上传服务已登记。
 	// 取不到就没有上传入口，页面照常渲染（见 renderAccount）。
 	m.media = media.From(a)
 
-	// 主题模块排在 account 之前装配（见 cmd/lumo/modules.go），此时它的 Renderer
+	// 主题模块排在 account 之前装配（见 cmd/gocms/modules.go），此时它的 Renderer
 	// 已经构造完毕。取不到就没有页面可渲染，只装配迁移与设置声明。
 	if themer := theme.From(a); themer != nil {
 		m.renderer = themer.Renderer()
@@ -199,7 +199,7 @@ const (
 //
 // 导出给 theme：页眉出现在**每一个**前台页面上，而签发令牌要写 Cookie，
 // 只有拿得到 ResponseWriter 的地方做得了。serve 在两个模块都装配完之后把它接上去
-// （见 cmd/lumo/serve.go 与 theme.Renderer.UseFormCSRF），
+// （见 cmd/gocms/serve.go 与 theme.Renderer.UseFormCSRF），
 // theme 因此不必反过来依赖 account——那会是一个导入环。
 //
 // 用 Ensure 而不是 Issue：换发新令牌会把访客在别的标签页里开着的表单作废。

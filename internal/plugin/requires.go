@@ -6,10 +6,10 @@ import (
 	"strings"
 )
 
-// ErrIncompatible 表示插件要的 Lumo 版本（spec.requires）与本站运行的对不上。
-var ErrIncompatible = errors.New("插件不支持本站的 Lumo 版本")
+// ErrIncompatible 表示插件要的 GoCMS 版本（spec.requires）与本站运行的对不上。
+var ErrIncompatible = errors.New("插件不支持本站的 GoCMS 版本")
 
-// runningVersion 把本站 Lumo 的版本号解析成可比对的形态；比不了时 ok 为假，调用方就不比。
+// runningVersion 把本站 GoCMS 的版本号解析成可比对的形态；比不了时 ok 为假，调用方就不比。
 //
 // 源码直接构建的 0.0.0-dev 不比，否则本地开发时一切声明了 requires 的插件都启用不了。
 // 发布版的 tag 可能带 v 前缀；task build 注入的是 git describe（v0.2.0-3-gab12cd-dirty），
@@ -25,9 +25,9 @@ func runningVersion(raw string) (semver, bool) {
 	return v, true
 }
 
-// checkRequires 核对插件要的 Lumo 版本；本站版本比不了（源码构建）时放行。
+// checkRequires 核对插件要的 GoCMS 版本；本站版本比不了（源码构建）时放行。
 func (r *Registry) checkRequires(m *Manifest) error {
-	have, ok := runningVersion(r.lumoVersion)
+	have, ok := runningVersion(r.gocmsVersion)
 	if !ok {
 		return nil
 	}
@@ -38,5 +38,5 @@ func (r *Registry) checkRequires(m *Manifest) error {
 	if need.matches(have) {
 		return nil
 	}
-	return fmt.Errorf("%w：它要 Lumo %s，本站是 %s", ErrIncompatible, need, have)
+	return fmt.Errorf("%w：它要 GoCMS %s，本站是 %s", ErrIncompatible, need, have)
 }

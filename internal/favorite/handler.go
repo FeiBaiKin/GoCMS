@@ -7,7 +7,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
-	"github.com/FeiBaiKin/lumo/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/auth"
 )
 
 // tagFavorites 是 OpenAPI 分组标签。

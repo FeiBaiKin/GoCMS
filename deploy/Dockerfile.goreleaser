@@ -9,20 +9,20 @@ RUN mkdir -p /data /plugins
 FROM gcr.io/distroless/static-debian12:nonroot
 
 ARG TARGETPLATFORM
-COPY $TARGETPLATFORM/lumo /lumo
+COPY $TARGETPLATFORM/gocms /gocms
 COPY web/dist /web/dist
 COPY --chown=nonroot:nonroot themes/ink /themes/ink
 COPY --from=prep --chown=nonroot:nonroot /plugins /plugins
 COPY --from=prep --chown=nonroot:nonroot /data /data
 
 WORKDIR /
-ENV LUMO_WEB_DIR=/web/dist \
-    LUMO_THEMES_DIR=/themes \
-    LUMO_PLUGINS_DIR=/plugins \
-    LUMO_DATA_DIR=/data
+ENV GOCMS_WEB_DIR=/web/dist \
+    GOCMS_THEMES_DIR=/themes \
+    GOCMS_PLUGINS_DIR=/plugins \
+    GOCMS_DATA_DIR=/data
 
 EXPOSE 8080
 USER nonroot:nonroot
 
-ENTRYPOINT ["/lumo"]
+ENTRYPOINT ["/gocms"]
 CMD ["serve"]

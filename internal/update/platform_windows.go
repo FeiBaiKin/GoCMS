@@ -15,7 +15,7 @@ const staleSuffix = ".old"
 // replaceExecutable 用新文件换掉正在运行的主程序。
 //
 // Windows 不允许覆盖正在运行的可执行文件，但允许**重命名**它。
-// 于是先把旧的挪到 lumo.exe.old，再把新的改名就位；失败则把旧的挪回来。
+// 于是先把旧的挪到 gocms.exe.old，再把新的改名就位；失败则把旧的挪回来。
 // 那个 .old 要等进程退出后才删得掉，故留到下次启动时清理。
 func replaceExecutable(staged, target string) error {
 	stale := target + staleSuffix

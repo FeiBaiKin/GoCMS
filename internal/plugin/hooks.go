@@ -8,8 +8,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/hooks"
-	"github.com/FeiBaiKin/lumo/internal/plugin/wasm"
+	"github.com/FeiBaiKin/gocms/internal/hooks"
+	"github.com/FeiBaiKin/gocms/internal/plugin/wasm"
 )
 
 // Hooks 是插件订阅的钩子，写在 plugin.yaml 的 spec.hooks 里。

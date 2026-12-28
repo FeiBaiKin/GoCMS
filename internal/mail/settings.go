@@ -5,10 +5,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/form"
-	"github.com/FeiBaiKin/lumo/internal/httpx"
-	"github.com/FeiBaiKin/lumo/internal/settings"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/form"
+	"github.com/FeiBaiKin/gocms/internal/httpx"
+	"github.com/FeiBaiKin/gocms/internal/settings"
 )
 
 // GroupMail 是发信设置分组。
@@ -19,7 +19,7 @@ const GroupMail = "mail"
 // 口令的正规去处是后台「邮件发送」里的口令字段（加密入库、接口不回传），
 // 环境变量留给不便改后台的部署：容器编排里注入密钥、或者口令由运维统管。
 // 两处都有时以后台为准——站长刚在界面上填的那一个才是他此刻的意图。
-const EnvSMTPPassword = "LUMO_SMTP_PASSWORD"
+const EnvSMTPPassword = "GOCMS_SMTP_PASSWORD"
 
 // 传输加密方式。
 const (
@@ -89,7 +89,7 @@ var mailForm = form.New(
 	form.NewSection("发件人",
 		form.Text("fromAddress").Label("发件地址").Required().MaxLen(256).Default("").
 			ShowIf(form.Eq("enabled", true)),
-		form.Text("fromName").Label("发件人名称").MaxLen(128).Default("Lumo").
+		form.Text("fromName").Label("发件人名称").MaxLen(128).Default("GoCMS").
 			ShowIf(form.Eq("enabled", true)),
 	),
 ).Named(GroupMail)

@@ -10,7 +10,7 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/auth"
+	"github.com/FeiBaiKin/gocms/internal/auth"
 )
 
 // userRow 是账户流程要看的 users 列。

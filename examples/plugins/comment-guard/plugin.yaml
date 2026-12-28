@@ -1,4 +1,4 @@
-apiVersion: io.github.feibaikin.lumo/v1alpha1
+apiVersion: io.github.feibaikin.gocms/v1alpha1
 kind: Plugin
 metadata:
   name: comment-guard
@@ -7,10 +7,10 @@ spec:
   version: 1.0.1
   description: 评论入库前先按关键词、链接数、邮箱名单过一遍，判为垃圾的拦下；拦下的与收到的逐日记数，侧栏小组件与公开接口都能看。
   author:
-    name: Lumo 示例
-  homepage: https://lumo.xzji.top
+    name: GoCMS 示例
+  homepage: https://gocms.xzji.top
   license: AGPL-3.0
-  # 想要的 Lumo 版本。还没做范围求解，写在这里是给人和给将来用的
+  # 想要的 GoCMS 版本。还没做范围求解，写在这里是给人和给将来用的
   requires: ">=0.2.0"
   runtime: wasm
   capabilities:

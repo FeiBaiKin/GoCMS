@@ -4,8 +4,8 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/form"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/form"
 )
 
 // GroupAccount 是前台账户设置分组。

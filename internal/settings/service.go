@@ -17,11 +17,11 @@ import (
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/form"
-	"github.com/FeiBaiKin/lumo/internal/httpx"
-	"github.com/FeiBaiKin/lumo/internal/secret"
-	"github.com/FeiBaiKin/lumo/internal/slug"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/form"
+	"github.com/FeiBaiKin/gocms/internal/httpx"
+	"github.com/FeiBaiKin/gocms/internal/secret"
+	"github.com/FeiBaiKin/gocms/internal/slug"
 )
 
 // 错误哨兵。
@@ -313,7 +313,7 @@ func NewValidator(name string, f *form.Form) (*Validator, error) {
 	}
 
 	compiler := jsonschema.NewCompiler()
-	location := "lumo://schema/" + name + ".json"
+	location := "gocms://schema/" + name + ".json"
 	if addErr := compiler.AddResource(location, doc); addErr != nil {
 		return nil, fmt.Errorf("settings: 载入 %s 的 Schema: %w", name, addErr)
 	}

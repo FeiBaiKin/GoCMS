@@ -3,7 +3,7 @@ package plugin
 import (
 	"fmt"
 
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
 )
 
 // PageDecl 是 plugin.yaml 里 spec.pages 的一项：后台的一张自定义页面。

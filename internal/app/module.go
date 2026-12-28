@@ -12,7 +12,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
-	"github.com/FeiBaiKin/lumo/internal/form"
+	"github.com/FeiBaiKin/gocms/internal/form"
 )
 
 // Module 是每个功能模块必须实现的最小接口。

@@ -1,4 +1,4 @@
-module github.com/FeiBaiKin/lumo
+module github.com/FeiBaiKin/gocms
 
 go 1.26.4
 

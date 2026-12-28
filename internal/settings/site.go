@@ -4,9 +4,9 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/form"
-	"github.com/FeiBaiKin/lumo/internal/httpx"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/form"
+	"github.com/FeiBaiKin/gocms/internal/httpx"
 )
 
 // GroupSite 是站点基本信息分组。
@@ -41,7 +41,7 @@ type Site struct {
 // 地址、语言、时区都属于「这个站住在哪」，最后一段是内容呈现的偏好。
 var siteForm = form.New(
 	form.NewSection("基本信息",
-		form.Text("title").Label("站点标题").Required().MinLen(1).MaxLen(128).Default("Lumo"),
+		form.Text("title").Label("站点标题").Required().MinLen(1).MaxLen(128).Default("GoCMS"),
 		form.Text("subtitle").Label("副标题").MaxLen(256).Default(""),
 		form.Textarea("description").Label("站点描述").MaxLen(1000).Default("").
 			Help("用于首页的 meta description 与分享卡片；留空则退回 SEO 设置里的默认描述"),

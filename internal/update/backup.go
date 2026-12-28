@@ -18,12 +18,12 @@ var ErrBadBackupName = errors.New("备份名不合法")
 // backupTimeLayout 是备份名里的时间格式。
 const backupTimeLayout = "20060102-150405"
 
-// backupPattern 限定备份文件名的形状：lumo-<版本>-<时间戳>[.exe]。
+// backupPattern 限定备份文件名的形状：gocms-<版本>-<时间戳>[.exe]。
 //
 // 删除接口拿名字定位文件，这条正则就是那唯一的守卫——它同时挡住了路径穿越
 // 与「把备份目录里别的东西删掉」。宁可严一点：手工改过名的文件在界面上不出现，
 // 也删不掉，但它本来也不是这个功能管的。
-var backupPattern = regexp.MustCompile(`^lumo-([A-Za-z0-9._+-]+)-(\d{8}-\d{6})(\.exe)?$`)
+var backupPattern = regexp.MustCompile(`^gocms-([A-Za-z0-9._+-]+)-(\d{8}-\d{6})(\.exe)?$`)
 
 // versionSanitizer 去掉版本串里不适合进文件名的字符。
 var versionSanitizer = regexp.MustCompile(`[^A-Za-z0-9._+-]+`)
@@ -45,7 +45,7 @@ func backupName(version string, at time.Time) string {
 	if clean == "" {
 		clean = "unknown"
 	}
-	return fmt.Sprintf("lumo-%s-%s%s", clean, at.Format(backupTimeLayout), exeExt())
+	return fmt.Sprintf("gocms-%s-%s%s", clean, at.Format(backupTimeLayout), exeExt())
 }
 
 // ListBackups 列出备份目录里的旧版本，最新的在前。

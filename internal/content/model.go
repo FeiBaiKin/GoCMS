@@ -5,8 +5,8 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/hooks"
-	"github.com/FeiBaiKin/lumo/internal/taxonomy"
+	"github.com/FeiBaiKin/gocms/internal/hooks"
+	"github.com/FeiBaiKin/gocms/internal/taxonomy"
 )
 
 // Type 区分文章与独立页面，两者共用一张表。

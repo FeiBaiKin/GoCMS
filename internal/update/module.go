@@ -11,8 +11,8 @@ package update
 import (
 	"context"
 
-	"github.com/FeiBaiKin/lumo/internal/app"
-	"github.com/FeiBaiKin/lumo/internal/version"
+	"github.com/FeiBaiKin/gocms/internal/app"
+	"github.com/FeiBaiKin/gocms/internal/version"
 )
 
 // Name 是模块名，也是 App.Provide 的键。
@@ -59,7 +59,7 @@ func (m *Module) Start(ctx context.Context) error {
 	if m.service == nil {
 		return nil
 	}
-	// Windows 上换不掉正在运行的文件，上一次升级会留下一个 lumo.exe.old。
+	// Windows 上换不掉正在运行的文件，上一次升级会留下一个 gocms.exe.old。
 	// 现在那个进程已经没了，删得掉。
 	m.service.CleanupStale()
 	// 版本回退只可能在启动时发生（容器被重建、有人手工换回旧二进制），
@@ -69,7 +69,7 @@ func (m *Module) Start(ctx context.Context) error {
 	return nil
 }
 
-// Service 返回升级服务，供 cmd/lumo 接线停机与重启。
+// Service 返回升级服务，供 cmd/gocms 接线停机与重启。
 func (m *Module) Service() *Service { return m.service }
 
 // From 从 App 取回本模块；未装配时返回 nil。

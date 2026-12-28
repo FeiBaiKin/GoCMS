@@ -10,8 +10,8 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/api"
-	"github.com/FeiBaiKin/lumo/internal/database"
+	"github.com/FeiBaiKin/gocms/internal/api"
+	"github.com/FeiBaiKin/gocms/internal/database"
 )
 
 // 错误哨兵。处理器据此映射为 400 / 404。
@@ -45,7 +45,7 @@ func (s *Store) SerializeByIP(ctx context.Context, ip string, fn func(ctx contex
 		return fn(ctx, s)
 	}
 	return s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
-		if _, err := tx.NewRaw("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "lumo.comment.ip:"+ip).Exec(ctx); err != nil {
+		if _, err := tx.NewRaw("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "gocms.comment.ip:"+ip).Exec(ctx); err != nil {
 			return fmt.Errorf("锁定评论来源: %w", err)
 		}
 		return fn(ctx, &Store{db: tx})

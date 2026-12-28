@@ -1,6 +1,6 @@
 # 参与贡献
 
-感谢你愿意参与 Lumo。这份文档说明如何把开发环境跑起来，以及提交代码时需要遵守的约定。
+感谢你愿意参与 GoCMS。这份文档说明如何把开发环境跑起来，以及提交代码时需要遵守的约定。
 
 ## 先说三件事
 
@@ -28,27 +28,27 @@ go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 ## 跑起来
 
 ```bash
-git clone https://github.com/FeiBaiKin/Lumo.git
-cd Lumo
+git clone https://github.com/FeiBaiKin/GoCMS.git
+cd GoCMS
 
 # 单独建一个开发库，不要和别的项目共用
-createdb lumo_dev
-export LUMO_DATABASE_DSN="postgres://user:password@127.0.0.1:5432/lumo_dev?sslmode=disable"
+createdb gocms_dev
+export GOCMS_DATABASE_DSN="postgres://user:password@127.0.0.1:5432/gocms_dev?sslmode=disable"
 
 # 全量构建：Console 前端 + 后端二进制
 task all
 
 # 启动（首次启动自动迁移）
-./lumo serve
+./gocms serve
 
 # 创建管理员（需在交互式终端运行，密码不回显）
-./lumo admin create-user -username admin -email admin@example.com -role super-admin
+./gocms admin create-user -username admin -email admin@example.com -role super-admin
 ```
 
 后端在 8080，前台在 `/`，后台在 `/console/`。
 
 改前端时用 `task web:dev` 起 Vite 开发服务器（带 HMR），它会把接口请求代理到后端；
-后端仍需 `task run` 或 `./lumo serve` 单独跑着。
+后端仍需 `task run` 或 `./gocms serve` 单独跑着。
 
 `task` 不带参数会列出全部任务。常用的几个：
 
@@ -57,7 +57,7 @@ task all
 | `task all` | 全量构建（前端 + 后端），发布前用这个 |
 | `task build` | 只构建后端二进制 |
 | `task run` | 本地运行后端 |
-| `task test` | Go 测试；集成测试需 `LUMO_TEST_DSN`（库名须含 test，见下） |
+| `task test` | Go 测试；集成测试需 `GOCMS_TEST_DSN`（库名须含 test，见下） |
 | `task check` | **提交前自检**：fmt + vet + golangci-lint + 测试 |
 | `task web:dev` | 前端开发服务器（HMR） |
 | `task web:build` | 构建前端到 `web/dist` |
@@ -70,13 +70,13 @@ task all
 task check && task web:lint
 ```
 
-两条都要是绿的。CI 跑的是同一套检查（见 [.github/workflows/verify.yml](.github/workflows/verify.yml)）。
+两条都要是绿的。CI 跑的是同一套检查（见 [.github/workflows/verify.yml](../.github/workflows/verify.yml)）。
 
 集成测试要一个单独的测试库，库名必须含 `test`，不要指向开发库：
 
 ```bash
-createdb lumo_test
-export LUMO_TEST_DSN="postgres://user:password@127.0.0.1:5432/lumo_test?sslmode=disable"
+createdb gocms_test
+export GOCMS_TEST_DSN="postgres://user:password@127.0.0.1:5432/gocms_test?sslmode=disable"
 task test
 ```
 
@@ -93,11 +93,11 @@ task test
 
 ### Go
 
-- 格式化用 `gofmt`（`task fmt`），lint 规则见 [.golangci.yml](.golangci.yml)。
+- 格式化用 `gofmt`（`task fmt`），lint 规则见 [.golangci.yml](../.golangci.yml)。
 - 错误用 `fmt.Errorf("...: %w", err)` 包装，错误信息用中文，不带大写开头和句号。
 - **模块边界**：`internal/` 下每个业务模块自成一体，持有自己的迁移与版本表。
   模块之间不引用彼此的内部实现，只通过 `internal/app` 的 Module 契约装配。
-  新模块要在 [cmd/lumo/modules.go](cmd/lumo/modules.go) 登记——那是唯一的装配点。
+  新模块要在 [cmd/gocms/modules.go](../cmd/gocms/modules.go) 登记——那是唯一的装配点。
 - **三平面**：Console（后台）、Public（公开）、Extension（插件自定义模型）。
   接口一律经 `huma.Register` 注册，鉴权与路由前缀由 `api.NewPlanes` 统一落实。
 - 迁移只增不改：已合并的迁移文件不要回头编辑，新增一个文件。
@@ -147,7 +147,7 @@ scope 用模块名（`theme` / `console` / `auth` / `account` / `media` …）�
 
 ## 许可证
 
-Lumo 以 [AGPL-3.0](../LICENSE) 授权，并附带[插件与主题接口例外条款](./EXCEPTIONS.md)。
+GoCMS 以 [AGPL-3.0](../LICENSE) 授权，并附带[插件与主题接口例外条款](./EXCEPTIONS.md)。
 
 项目采用开源 + 商业双授权（见 [COMMERCIAL.md](./COMMERCIAL.md)），因此提交代码前
 需要签署 [贡献者许可协议（CLA）](./CLA.md)——在你第一个 PR 的描述里加一行声明即可。

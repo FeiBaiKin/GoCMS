@@ -1,4 +1,4 @@
-package lumo
+package gocms
 
 // 基础宿主能力：任何插件都有，不需要在清单里声明。
 

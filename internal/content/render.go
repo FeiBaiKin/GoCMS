@@ -13,7 +13,7 @@ import (
 	"github.com/yuin/goldmark/parser"
 	goldmarkhtml "github.com/yuin/goldmark/renderer/html"
 
-	"github.com/FeiBaiKin/lumo/internal/slug"
+	"github.com/FeiBaiKin/gocms/internal/slug"
 )
 
 // markdown 是共享的 Markdown 转换器：GFM 扩展（表格、删除线、任务列表、自动链接）、

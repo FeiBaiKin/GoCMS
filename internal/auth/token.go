@@ -10,14 +10,14 @@ import (
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/auth/perm"
+	"github.com/FeiBaiKin/gocms/internal/auth/perm"
 )
 
 // TokenPrefix 是 PAT 明文的固定前缀。
 //
 // 有了它，令牌一旦被误贴到公开场所（issue、日志、代码库），
 // 可以被 secret 扫描工具按前缀识别出来。
-const TokenPrefix = "lumo_pat_"
+const TokenPrefix = "gocms_pat_"
 
 // tokenHintLength 是存入 token_hint 的明文前缀长度（不含 TokenPrefix）。
 // 仅用于 UI 区分展示，太长会削弱「仅存哈希」的意义。

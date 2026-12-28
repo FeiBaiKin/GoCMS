@@ -19,7 +19,7 @@ import (
 	"github.com/uptrace/bun/dialect/pgdialect"
 	"github.com/uptrace/bun/extra/bundebug"
 
-	"github.com/FeiBaiKin/lumo/internal/config"
+	"github.com/FeiBaiKin/gocms/internal/config"
 )
 
 // driverName 是 pgx 注册到 database/sql 的驱动名。

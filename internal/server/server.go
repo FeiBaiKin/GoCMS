@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/FeiBaiKin/lumo/internal/config"
+	"github.com/FeiBaiKin/gocms/internal/config"
 )
 
 // Server 包装 http.Server 与其生命周期管理。
