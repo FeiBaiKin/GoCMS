@@ -233,7 +233,7 @@ export function AboutPage() {
             <p className="flex items-start gap-2">
               <Server aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               Go 静态服务端二进制 + 外置静态目录（web / themes /
-              plugins），MySQL / MariaDB 数据库。
+              plugins），PostgreSQL 数据库。
             </p>
             <p className="flex items-start gap-2">
               <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

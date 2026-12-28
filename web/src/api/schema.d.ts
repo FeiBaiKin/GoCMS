@@ -2476,7 +2476,7 @@ export interface components {
             password?: string;
             /**
              * Format: int64
-             * @description 端口，默认 3306
+             * @description 端口，默认 5432
              */
             port?: number;
             /**

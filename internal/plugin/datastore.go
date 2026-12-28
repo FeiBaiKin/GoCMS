@@ -8,13 +8,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strconv"
 	"strings"
 	"time"
 
 	"github.com/uptrace/bun"
 
-	"github.com/FeiBaiKin/lumo/internal/database"
 	"github.com/FeiBaiKin/lumo/internal/extension"
 )
 
@@ -70,17 +68,15 @@ func expiry(ttl time.Duration) *time.Time {
 	if ttl <= 0 {
 		return nil
 	}
-	at := time.Now().UTC().Add(ttl)
+	at := time.Now().Add(ttl)
 	return &at
 }
 
 // KVGet 读一个键；不存在或已过期时 ok 为 false。
 func (s *DataStore) KVGet(ctx context.Context, plugin, key string) (value json.RawMessage, ok bool, err error) {
 	var raw string
-	err = s.db.NewRaw(
-		"SELECT value FROM plugin_kv WHERE plugin = ? AND `key` = ? AND (expires_at IS NULL OR expires_at > NOW(6))",
-		plugin, key,
-	).Scan(ctx, &raw)
+	err = s.db.NewRaw(`SELECT value::text FROM plugin_kv
+		WHERE plugin = ? AND key = ? AND (expires_at IS NULL OR expires_at > now())`, plugin, key).Scan(ctx, &raw)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, false, nil
 	}
@@ -104,13 +100,10 @@ func (s *DataStore) KVSet(ctx context.Context, plugin, key string, value json.Ra
 	if err := s.checkKVQuota(ctx, plugin, key); err != nil {
 		return err
 	}
-	exp := expiry(ttl)
-	valStr := string(value)
-	_, err := s.db.NewRaw(
-		"INSERT INTO plugin_kv (plugin, `key`, value, expires_at, updated_at) VALUES (?, ?, ?, ?, NOW(6)) "+
-			"ON DUPLICATE KEY UPDATE value = ?, expires_at = ?, updated_at = NOW(6)",
-		plugin, key, valStr, exp, valStr, exp,
-	).Exec(ctx)
+	_, err := s.db.NewRaw(`INSERT INTO plugin_kv (plugin, key, value, expires_at) VALUES (?, ?, ?::jsonb, ?)
+		ON CONFLICT (plugin, key) DO UPDATE
+		SET value = EXCLUDED.value, expires_at = EXCLUDED.expires_at, updated_at = now()`,
+		plugin, key, string(value), expiry(ttl)).Exec(ctx)
 	if err != nil {
 		return fmt.Errorf("写入插件数据: %w", err)
 	}
@@ -120,10 +113,8 @@ func (s *DataStore) KVSet(ctx context.Context, plugin, key string, value json.Ra
 // checkKVQuota 在写入一个新键前核对键数。已存在的键覆盖写不受影响。
 func (s *DataStore) checkKVQuota(ctx context.Context, plugin, key string) error {
 	var exists bool
-	if err := s.db.NewRaw(
-		"SELECT EXISTS (SELECT 1 FROM plugin_kv WHERE plugin = ? AND `key` = ?)",
-		plugin, key,
-	).Scan(ctx, &exists); err != nil {
+	if err := s.db.NewRaw(`SELECT EXISTS (SELECT 1 FROM plugin_kv WHERE plugin = ? AND key = ?)`,
+		plugin, key).Scan(ctx, &exists); err != nil {
 		return fmt.Errorf("读取插件数据: %w", err)
 	}
 	if exists {
@@ -148,66 +139,25 @@ func (s *DataStore) KVIncr(ctx context.Context, plugin, key string, by int64, tt
 	if err := s.checkKVQuota(ctx, plugin, key); err != nil {
 		return 0, err
 	}
-
 	var out int64
-	var err error
-	for range 5 {
-		err = s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
-			var row struct {
-				Value     string     `bun:"value"`
-				ExpiresAt *time.Time `bun:"expires_at"`
-				Now       time.Time  `bun:"now_ts"`
-			}
-			scanErr := tx.NewRaw(
-				"SELECT value, expires_at, NOW(6) AS now_ts FROM plugin_kv WHERE plugin = ? AND `key` = ? FOR UPDATE",
-				plugin, key,
-			).Scan(ctx, &row)
-			if errors.Is(scanErr, sql.ErrNoRows) {
-				if _, insErr := tx.NewRaw(
-					"INSERT INTO plugin_kv (plugin, `key`, value, expires_at, updated_at) VALUES (?, ?, ?, ?, NOW(6))",
-					plugin, key, strconv.FormatInt(by, 10), expiry(ttl),
-				).Exec(ctx); insErr != nil {
-					return insErr
-				}
-				out = by
-				return nil
-			}
-			if scanErr != nil {
-				return scanErr
-			}
-
-			var base int64
-			newExpiry := row.ExpiresAt
-			if row.ExpiresAt != nil && !row.ExpiresAt.After(row.Now) {
-				base = 0
-				newExpiry = expiry(ttl)
-			} else if uErr := json.Unmarshal([]byte(row.Value), &base); uErr != nil {
-				return uErr
-			}
-
-			next := base + by
-			if _, updErr := tx.NewRaw(
-				"UPDATE plugin_kv SET value = ?, expires_at = ?, updated_at = NOW(6) WHERE plugin = ? AND `key` = ?",
-				strconv.FormatInt(next, 10), newExpiry, plugin, key,
-			).Exec(ctx); updErr != nil {
-				return updErr
-			}
-			out = next
-			return nil
-		})
-		if err == nil {
-			return out, nil
-		}
-		if !database.IsDeadlock(err) && !database.IsUniqueViolation(err) {
-			break
-		}
+	err := s.db.NewRaw(`INSERT INTO plugin_kv (plugin, key, value, expires_at) VALUES (?, ?, to_jsonb(?::bigint), ?)
+		ON CONFLICT (plugin, key) DO UPDATE SET
+			value = to_jsonb(
+				CASE WHEN plugin_kv.expires_at IS NOT NULL AND plugin_kv.expires_at <= now() THEN 0
+				     ELSE (plugin_kv.value #>> '{}')::bigint END + ?::bigint),
+			expires_at = CASE WHEN plugin_kv.expires_at IS NOT NULL AND plugin_kv.expires_at <= now()
+			                  THEN EXCLUDED.expires_at ELSE plugin_kv.expires_at END,
+			updated_at = now()
+		RETURNING (value #>> '{}')::bigint`, plugin, key, by, expiry(ttl), by).Scan(ctx, &out)
+	if err != nil {
+		return 0, fmt.Errorf("累加插件数据（原值须为整数）: %w", err)
 	}
-	return 0, fmt.Errorf("累加插件数据（原值须为整数）: %w", err)
+	return out, nil
 }
 
 // KVDelete 删一个键；不存在也不报错。
 func (s *DataStore) KVDelete(ctx context.Context, plugin, key string) error {
-	if _, err := s.db.NewRaw("DELETE FROM plugin_kv WHERE plugin = ? AND `key` = ?", plugin, key).Exec(ctx); err != nil {
+	if _, err := s.db.NewRaw(`DELETE FROM plugin_kv WHERE plugin = ? AND key = ?`, plugin, key).Exec(ctx); err != nil {
 		return fmt.Errorf("删除插件数据: %w", err)
 	}
 	return nil
@@ -223,12 +173,9 @@ func (s *DataStore) KVList(ctx context.Context, plugin, prefix string, limit int
 		Value     string     `bun:"value"`
 		ExpiresAt *time.Time `bun:"expires_at"`
 	}
-	err := s.db.NewRaw(
-		"SELECT `key`, value, expires_at FROM plugin_kv "+
-			"WHERE plugin = ? AND `key` LIKE ? ESCAPE '\\\\' AND (expires_at IS NULL OR expires_at > NOW(6)) "+
-			"ORDER BY `key` LIMIT ?",
-		plugin, escapeLike(prefix)+"%", limit,
-	).Scan(ctx, &rows)
+	err := s.db.NewRaw(`SELECT key, value::text AS value, expires_at FROM plugin_kv
+		WHERE plugin = ? AND key LIKE ? ESCAPE '\' AND (expires_at IS NULL OR expires_at > now())
+		ORDER BY key LIMIT ?`, plugin, escapeLike(prefix)+"%", limit).Scan(ctx, &rows)
 	if err != nil {
 		return nil, fmt.Errorf("列出插件数据: %w", err)
 	}
@@ -241,7 +188,7 @@ func (s *DataStore) KVList(ctx context.Context, plugin, prefix string, limit int
 
 // SweepKV 删掉全部已过期的键值，返回删了多少。
 func (s *DataStore) SweepKV(ctx context.Context) (int64, error) {
-	res, err := s.db.NewRaw(`DELETE FROM plugin_kv WHERE expires_at IS NOT NULL AND expires_at <= NOW(6)`).Exec(ctx)
+	res, err := s.db.NewRaw(`DELETE FROM plugin_kv WHERE expires_at IS NOT NULL AND expires_at <= now()`).Exec(ctx)
 	if err != nil {
 		return 0, fmt.Errorf("清理过期的插件数据: %w", err)
 	}
@@ -252,12 +199,6 @@ func (s *DataStore) SweepKV(ctx context.Context) (int64, error) {
 // escapeLike 转义 LIKE 模式里的通配符。
 func escapeLike(s string) string {
 	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
-}
-
-// jsonPath 把顶层字段名安全编码成 MySQL / MariaDB 的 JSON 路径（$."field"）。
-func jsonPath(field string) string {
-	escaped := strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(field)
-	return `$."` + escaped + `"`
 }
 
 // ---------- 资源记录 ----------
@@ -280,7 +221,7 @@ func recordOf(e *extension.Extension) ResourceRecord {
 
 // RecordQuery 是资源记录的查询条件。
 type RecordQuery struct {
-	// Match 是字段相等条件（JSON_CONTAINS 包含匹配）。
+	// Match 是字段相等条件（jsonb 包含匹配，走 GIN 索引）。
 	Match map[string]any
 	// Search 在标题字段里模糊查找。
 	Search string
@@ -310,13 +251,10 @@ func (s *DataStore) Records(ctx context.Context, plugin string, res *Resource, q
 		if err != nil {
 			return nil, 0, fmt.Errorf("编码查询条件: %w", err)
 		}
-		sel = sel.Where("JSON_CONTAINS(ext.spec, ?)", string(match))
+		sel = sel.Where("ext.spec @> ?::jsonb", string(match))
 	}
 	if q.Search != "" && res.Title != "" {
-		sel = sel.Where(
-			"LOWER(JSON_UNQUOTE(JSON_EXTRACT(ext.spec, ?))) LIKE ? ESCAPE '\\\\'",
-			jsonPath(res.Title), "%"+escapeLike(strings.ToLower(q.Search))+"%",
-		)
+		sel = sel.Where("ext.spec ->> ? ILIKE ? ESCAPE '\\'", res.Title, "%"+escapeLike(q.Search)+"%")
 	}
 	direction := "ASC"
 	if q.Desc {
@@ -324,16 +262,11 @@ func (s *DataStore) Records(ctx context.Context, plugin string, res *Resource, q
 	}
 	switch {
 	case q.Sort != "" && res.numeric[q.Sort]:
-		// 先判 JSON 数值类型再强转，避免脏数据拖垮整页查询；NULL 始终排在末尾。
-		path := jsonPath(q.Sort)
-		numExpr := "CASE WHEN JSON_TYPE(JSON_EXTRACT(ext.spec, ?)) IN ('INTEGER', 'DOUBLE', 'DECIMAL') " +
-			"THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(ext.spec, ?)) AS DECIMAL(38, 10)) END"
-		sel = sel.OrderExpr("("+numExpr+" IS NULL) ASC, "+numExpr+" "+direction+", ext.id DESC",
-			path, path, path, path)
+		// 先看 JSON 类型再转：一条脏数据不该让整个列表查不出来
+		sel = sel.OrderExpr("CASE WHEN jsonb_typeof(ext.spec -> ?) = 'number' THEN (ext.spec ->> ?)::numeric END "+
+			direction+" NULLS LAST, ext.id DESC", q.Sort, q.Sort)
 	case q.Sort != "" && res.HasField(q.Sort):
-		path := jsonPath(q.Sort)
-		strExpr := "JSON_UNQUOTE(JSON_EXTRACT(ext.spec, ?))"
-		sel = sel.OrderExpr("("+strExpr+" IS NULL) ASC, "+strExpr+" "+direction+", ext.id DESC", path, path)
+		sel = sel.OrderExpr("ext.spec ->> ? "+direction+" NULLS LAST, ext.id DESC", q.Sort)
 	default:
 		sel = sel.OrderExpr("ext.id DESC")
 	}
@@ -389,13 +322,11 @@ func (s *DataStore) CreateRecord(ctx context.Context, plugin string, res *Resour
 	}
 	var id [8]byte
 	_, _ = rand.Read(id[:])
-	now := time.Now().UTC()
 	row := &extension.Extension{
 		APIGroup: ResourceGroup(plugin), Version: ResourceVersion, Kind: res.Kind, Resource: res.Path,
 		Name: "r" + hex.EncodeToString(id[:]), Spec: data,
-		CreatedAt: now, UpdatedAt: now,
 	}
-	if _, err := s.db.NewInsert().Model(row).Exec(ctx); err != nil {
+	if _, err := s.db.NewInsert().Model(row).Returning("id, created_at, updated_at").Exec(ctx); err != nil {
 		return nil, fmt.Errorf("新建插件记录: %w", err)
 	}
 	out := recordOf(row)
@@ -408,16 +339,17 @@ func (s *DataStore) UpdateRecord(ctx context.Context, plugin string, res *Resour
 		return nil, err
 	}
 	row := &extension.Extension{Spec: data}
-	result, err := s.db.NewUpdate().Model(row).Column("spec").Set("updated_at = NOW(6)").
+	result, err := s.db.NewUpdate().Model(row).Column("spec").Set("updated_at = now()").
 		Where("id = ? AND api_group = ? AND version = ? AND kind = ?", id, ResourceGroup(plugin), ResourceVersion, res.Kind).
-		Exec(ctx)
+		Returning("id, spec, created_at, updated_at").Exec(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("修改插件记录: %w", err)
 	}
 	if n, _ := result.RowsAffected(); n == 0 {
 		return nil, ErrRecordNotFound
 	}
-	return s.Record(ctx, plugin, res, id)
+	out := recordOf(row)
+	return &out, nil
 }
 
 // DeleteRecord 删一条记录。
@@ -469,7 +401,7 @@ func (s *DataStore) Purge(ctx context.Context, plugin string) error {
 			{`DELETE FROM extensions WHERE api_group = ?`, []any{ResourceGroup(plugin)}},
 			{`DELETE FROM plugin_retained WHERE name = ?`, []any{plugin}},
 			// 定时任务的执行记录（见 cron.go 的 cronRunName）
-			{`DELETE FROM job_runs WHERE name LIKE ? ESCAPE '\\'`, []any{escapeLike("plugin.cron."+plugin+".") + "%"}},
+			{`DELETE FROM job_runs WHERE name LIKE ? ESCAPE '\'`, []any{escapeLike("plugin.cron."+plugin+".") + "%"}},
 		} {
 			if _, err := tx.NewRaw(q.sql, q.args...).Exec(ctx); err != nil {
 				return fmt.Errorf("清除插件数据: %w", err)
@@ -490,12 +422,9 @@ type Retained struct {
 
 // Retain 登记一个保留了数据的插件。
 func (s *DataStore) Retain(ctx context.Context, m *Manifest) error {
-	_, err := s.db.NewRaw(
-		`INSERT INTO plugin_retained (name, display_name, version, retained_at) VALUES (?, ?, ?, NOW(6))
-		 ON DUPLICATE KEY UPDATE display_name = ?, version = ?, retained_at = NOW(6)`,
-		m.Metadata.Name, m.Spec.DisplayName, m.Spec.Version,
-		m.Spec.DisplayName, m.Spec.Version,
-	).Exec(ctx)
+	_, err := s.db.NewRaw(`INSERT INTO plugin_retained (name, display_name, version) VALUES (?, ?, ?)
+		ON CONFLICT (name) DO UPDATE SET display_name = EXCLUDED.display_name, version = EXCLUDED.version, retained_at = now()`,
+		m.Metadata.Name, m.Spec.DisplayName, m.Spec.Version).Exec(ctx)
 	if err != nil {
 		return fmt.Errorf("登记保留的插件数据: %w", err)
 	}
