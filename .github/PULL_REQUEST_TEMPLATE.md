@@ -19,8 +19,8 @@
 ## 自检
 
 - [ ] `golangci-lint run ./...` 与 `task test` 通过（改了 Go 代码时）
-- [ ] `cd console && npm run lint && npm run typecheck` 通过（改了 Console 时）
-- [ ] 改了接口的话，`task console:api` 重新生成了规范与 TS 类型，并一起提交
+- [ ] `cd web && npm run lint && npm run typecheck` 通过（改了 Console 时）
+- [ ] 改了接口的话，`task web:api` 重新生成了规范与 TS 类型，并一起提交
 - [ ] 注释与提交消息是中文，说明用途而不是复述代码
 
 ## 贡献者许可协议（CLA）
