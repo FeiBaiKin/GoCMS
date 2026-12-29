@@ -493,3 +493,7 @@ docs/              贡献指南、许可相关条款、主题开发与插件开�
 
 - 开发与出售主题、插件，以及规划中的主题市场：[THEMES.md](./docs/THEMES.md)
 - 「GoCMS」名称与标识的使用规则：[商标政策](./docs/TRADEMARK.md)
+
+## 友情链接
+
+- [LINUX DO](https://linux.do) — 真诚、友善、团结、专业的社区
